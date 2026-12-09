@@ -3,14 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SplitMate — 24/7 Daily Expense Splitter</title>
-  <!-- Configure Tailwind class-based dark mode BEFORE loading CDN -->
+  <title>SplitMate — Personal & Admin Expense Tracker</title>
   <script>
-    window.tailwind = { config: { darkMode: 'class' } };
-    if (localStorage.getItem('splitmate_theme') === 'dark' ||
-       (!localStorage.getItem('splitmate_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      document.documentElement.classList.add('dark');
-    }
+    // Apply saved theme immediately before page paints
+    (function() {
+      const saved = localStorage.getItem('splitmate_theme');
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+    window.tailwind = {
+      config: {
+        darkMode: 'class'
+      }
+    };
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -21,10 +29,10 @@
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
   <!-- Top Navbar -->
-  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
@@ -32,86 +40,187 @@
         </div>
         <div>
           <h1 class="font-extrabold text-lg tracking-tight leading-none">SplitMate</h1>
-          <span id="syncStatus" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1 mt-0.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Connecting live...
+          <span id="syncStatus" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1 mt-0.5">
+            Login required to view balance
           </span>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- Access Badge -->
-        <span id="roleBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-          <i class="fa-solid fa-eye mr-1"></i> View Only
-        </span>
+        <span id="roleBadge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"></span>
 
-        <!-- Export WhatsApp Summary -->
-        <button id="exportBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 transition">
-          <i class="fa-brands fa-whatsapp mr-1"></i> Share Summary
-        </button>
-
-        <!-- Dark Mode Toggle -->
-        <button id="themeToggle" title="Toggle Dark Mode" class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center transition">
+        <!-- White / Dark Mode Switch -->
+        <button id="themeToggle" type="button" title="Switch White / Dark Mode"
+          class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1.5 text-xs font-semibold transition">
           <i id="themeIcon" class="fa-solid fa-moon"></i>
+          <span id="themeLabel">Dark</span>
         </button>
 
-        <!-- Auth Button -->
-        <button id="authBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
-          <i class="fa-solid fa-lock mr-1"></i> Trusted Login
+        <button id="logoutBtn" type="button" class="hidden px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+  <!-- 1. LOGIN GATE SCREEN -->
+  <section id="loginGate" class="max-w-md mx-auto px-4 py-12">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-lg space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl mx-auto shadow">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <h2 class="font-extrabold text-xl">Apna Hisaab Dekhein</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Google ya Phone OTP se login karein — aapko sirf aapka kitna paisa lena ya dena hai wahi dikhega.
+        </p>
+      </div>
 
-    <!-- Summary Cards -->
+      <button id="googleLoginBtn" type="button" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold text-sm flex items-center justify-center gap-2 transition">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4" alt="Google" />
+        Continue with Google
+      </button>
+
+      <div class="relative flex py-1 items-center">
+        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+        <span class="flex-shrink mx-3 text-[11px] uppercase text-slate-400">ya Phone OTP se</span>
+        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <input id="phoneInput" type="tel" placeholder="+919876543210" value="+91"
+          class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
+        <button id="sendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+          Send SMS OTP
+        </button>
+        <div id="otpVerifyBox" class="hidden space-y-2 pt-1">
+          <input id="otpCodeInput" type="text" placeholder="Enter 6-digit OTP"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
+          <button id="verifyOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+            Verify & View Balance
+          </button>
+        </div>
+        <div id="recaptcha-container"></div>
+      </div>
+
+      <p id="loginError" class="text-xs text-rose-500 font-medium text-center hidden"></p>
+    </div>
+  </section>
+
+  <!-- 2. UNMAPPED USER NOTICE -->
+  <section id="unmappedNotice" class="hidden max-w-md mx-auto px-4 py-12">
+    <div class="bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 rounded-2xl p-6 text-center space-y-3 shadow">
+      <i class="fa-solid fa-circle-exclamation text-3xl text-amber-500"></i>
+      <h2 class="font-extrabold text-lg">Email / Phone Registered Nahi Hai</h2>
+      <p id="unmappedUserText" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400"></p>
+      <p class="text-xs text-slate-600 dark:text-slate-300">
+        Admin (<strong>Aditya</strong>) se bolein ki website par aapka naam aur yeh Gmail/Phone register karein.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. FRIEND PERSONAL VIEW (Read-Only) -->
+  <main id="friendDashboard" class="hidden max-w-3xl mx-auto px-4 py-6 space-y-6">
+    <div id="personalHeroCard" class="p-6 rounded-2xl border shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-center space-y-2">
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Namaste, <span id="friendHelloName" class="text-indigo-500"></span></p>
+      <h2 id="personalStatusTitle" class="text-2xl sm:text-3xl font-extrabold"></h2>
+      <p id="personalStatusSub" class="text-xs text-slate-500 dark:text-slate-400"></p>
+      <div class="pt-2">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+          <i class="fa-solid fa-lock"></i> Read-Only View (Edit sirf Admin kar sakta hai)
+        </span>
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <h3 class="font-bold text-base mb-3 flex items-center gap-2">
+        <i class="fa-solid fa-handshake text-emerald-500"></i> Aapka Final Settlement
+      </h3>
+      <div id="friendPersonalSettlements" class="space-y-2.5"></div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <h3 class="font-bold text-base mb-3 flex items-center gap-2">
+        <i class="fa-solid fa-receipt text-indigo-500"></i> Aapke Kharche ki History
+      </h3>
+      <div id="friendPersonalExpenses" class="space-y-2.5 max-h-[420px] overflow-y-auto custom-scroll"></div>
+    </div>
+  </main>
+
+  <!-- 4. UDHAR POP-UP MODAL (Appears immediately on login if friend owes money) -->
+  <div id="udharPopupModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border-2 border-rose-500 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4 animate-bounce-once">
+      <div class="w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl mx-auto">
+        <i class="fa-solid fa-bell"></i>
+      </div>
+      <div class="space-y-1">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+          Udhar Reminder
+        </span>
+        <h3 class="font-extrabold text-xl pt-1">Namaste <span id="popupFriendName"></span>!</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-300">
+          Aapka total <strong id="popupUdharAmount" class="text-rose-600 dark:text-rose-400 text-lg">₹0.00</strong> udhar baaki hai.
+        </p>
+      </div>
+      <div id="popupPayDetails" class="text-left space-y-1.5 bg-slate-50 dark:bg-slate-800/80 p-3 rounded-xl text-xs"></div>
+      <button id="closeUdharPopupBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+        Theek Hai, Samajh Gaya
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. ADMIN FULL DASHBOARD -->
+  <main id="adminDashboard" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-6">
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Group Spend</p>
-        <p id="totalSpend" class="text-2xl font-extrabold mt-1 text-slate-900 dark:text-white">₹0.00</p>
+        <p id="totalSpend" class="text-2xl font-extrabold mt-1">₹0.00</p>
       </div>
       <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Active Friends</p>
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Registered Friends</p>
         <p id="friendCount" class="text-2xl font-extrabold mt-1 text-indigo-600 dark:text-indigo-400">0</p>
       </div>
-      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Entries</p>
-        <p id="expenseCount" class="text-2xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">0</p>
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Entries</p>
+          <p id="expenseCount" class="text-2xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">0</p>
+        </div>
+        <button id="exportBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+          <i class="fa-brands fa-whatsapp mr-1"></i> Share Link
+        </button>
       </div>
     </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <!-- Left Column: Friends + Add Expense -->
+      <!-- Left Column: Register Friend Directly from Website + Add Expense -->
       <div class="lg:col-span-5 space-y-6">
 
-        <!-- Friends Manager -->
+        <!-- Direct Friend & Gmail Registration -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="font-bold text-base flex items-center gap-2">
-              <i class="fa-solid fa-users text-indigo-500"></i> Friends Group
-            </h2>
-            <span class="text-xs text-slate-400">Synced live</span>
-          </div>
+          <h2 class="font-bold text-base flex items-center gap-2 mb-1">
+            <i class="fa-solid fa-user-plus text-indigo-500"></i> Register Friend (Direct Website se)
+          </h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
+            Yahan friend ka naam aur Gmail (ya +91 phone) register karein—woh turant Google se login kar payega.
+          </p>
 
-          <!-- Add Friend Form (Editor Only) -->
-          <form id="addFriendForm" class="editor-only hidden flex gap-2 mb-4">
-            <input id="friendNameInput" type="text" placeholder="Enter friend's name..." required
-              class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
-              Add
-            </button>
+          <form id="addFriendForm" class="space-y-2.5 mb-4">
+            <input id="friendNameInput" type="text" placeholder="Friend ka Naam (e.g. Rohan)" required
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
+            <div class="flex gap-2">
+              <input id="friendContactInput" type="text" placeholder="Friend ka Gmail (e.g. rohan@gmail.com)" required
+                class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
+                Register
+              </button>
+            </div>
           </form>
 
-          <!-- Friends Pills -->
-          <div id="friendsList" class="flex flex-wrap gap-2">
-            <p class="text-xs text-slate-400 italic">Loading friends...</p>
-          </div>
+          <div id="friendsList" class="space-y-2 max-h-56 overflow-y-auto custom-scroll"></div>
         </div>
 
-        <!-- Add Expense Form (Editor Only) -->
-        <div id="expenseCard" class="editor-only hidden bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <!-- Log Daily Expense -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <h2 class="font-bold text-base flex items-center gap-2 mb-4">
             <i class="fa-solid fa-circle-plus text-emerald-500"></i> Log Daily Expense
           </h2>
@@ -119,20 +228,20 @@
           <form id="expenseForm" class="space-y-3.5">
             <div>
               <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Item / Description</label>
-              <input id="itemInput" type="text" placeholder="e.g., Chai & Samosa, Auto fare, Lunch" required
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input id="itemInput" type="text" placeholder="e.g., Chai, Auto, Lunch" required
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Amount (₹)</label>
                 <input id="amountInput" type="number" step="0.01" min="0.01" placeholder="0.00" required
-                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Category</label>
                 <select id="categoryInput"
-                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
                   <option value="Food & Drinks">🍔 Food & Drinks</option>
                   <option value="Travel">🚕 Travel</option>
                   <option value="Groceries">🛒 Groceries</option>
@@ -145,21 +254,15 @@
             <div>
               <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Paid By</label>
               <select id="paidBySelect" required
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="">-- Add friends first --</option>
-              </select>
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"></select>
             </div>
 
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Split Between</label>
-                <button type="button" id="toggleAllBtn" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-                  Toggle All
-                </button>
+                <button type="button" id="toggleAllBtn" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Toggle All</button>
               </div>
-              <div id="splitParticipants" class="grid grid-cols-2 gap-2 max-h-36 overflow-y-auto custom-scroll p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40">
-                <p class="text-xs text-slate-400 col-span-2">Add friends above to select participants.</p>
-              </div>
+              <div id="splitParticipants" class="grid grid-cols-2 gap-2 max-h-36 overflow-y-auto custom-scroll p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50"></div>
               <p id="splitPreview" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">₹0.00 / person</p>
             </div>
 
@@ -168,22 +271,14 @@
             </button>
           </form>
         </div>
-
-        <!-- Read-Only Notice for Public Visitors -->
-        <div id="viewerNotice" class="bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900 p-4 rounded-2xl text-xs text-indigo-800 dark:text-indigo-200">
-          <p class="font-bold mb-1"><i class="fa-solid fa-shield-halved mr-1"></i> Public View-Only Mode</p>
-          <p class="opacity-90">Anyone with this link can view live balances and expenses 24/7. Click <strong>Trusted Login</strong> at the top to add or edit entries.</p>
-        </div>
       </div>
 
-      <!-- Right Column: Balances, Settlements & History -->
+      <!-- Right Column: All Balances, Settlements & History -->
       <div class="lg:col-span-7 space-y-6">
-
-        <!-- Net Balances & Settle Up -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <h2 class="font-bold text-base mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-scale-balanced text-amber-500"></i> Individual Balances
+              <i class="fa-solid fa-scale-balanced text-amber-500"></i> All Balances
             </h2>
             <div id="balancesList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
           </div>
@@ -196,11 +291,10 @@
           </div>
         </div>
 
-        <!-- Expense History -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 class="font-bold text-base flex items-center gap-2">
-              <i class="fa-solid fa-receipt text-indigo-500"></i> Daily Expense Log
+              <i class="fa-solid fa-receipt text-indigo-500"></i> All Daily Expenses
             </h2>
             <select id="filterCategory" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
               <option value="ALL">All Categories</option>
@@ -211,58 +305,12 @@
               <option value="Other">Other</option>
             </select>
           </div>
-
           <div id="expensesList" class="space-y-2.5 max-h-[460px] overflow-y-auto custom-scroll"></div>
         </div>
-
       </div>
     </div>
   </main>
 
-  <!-- Trusted Login Modal (Google + Phone OTP) -->
-  <div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-lg">Trusted Editor Login</h3>
-        <button id="closeModalBtn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Sign in with an authorized Google account or phone number to unlock editing.</p>
-
-      <!-- Google Sign-In -->
-      <button id="googleLoginBtn" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold text-sm flex items-center justify-center gap-2 transition">
-        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4" alt="Google" />
-        Continue with Google
-      </button>
-
-      <div class="relative flex py-1 items-center">
-        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
-        <span class="flex-shrink mx-3 text-[11px] uppercase text-slate-400">or phone OTP</span>
-        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
-      </div>
-
-      <!-- Phone OTP Login -->
-      <div class="space-y-2.5">
-        <input id="phoneInput" type="tel" placeholder="+919506419238" value="+91"
-          class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
-        <button id="sendOtpBtn" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
-          Send SMS OTP
-        </button>
-        <div id="otpVerifyBox" class="hidden space-y-2 pt-1">
-          <input id="otpCodeInput" type="text" placeholder="Enter 6-digit OTP"
-            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
-          <button id="verifyOtpBtn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-            Verify & Login
-          </button>
-        </div>
-        <div id="recaptcha-container"></div>
-      </div>
-      <p id="loginError" class="text-xs text-rose-500 font-medium hidden"></p>
-    </div>
-  </div>
-
-  <!-- Firebase SDK & App Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -270,11 +318,11 @@
       RecaptchaVerifier, signInWithPhoneNumber
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp
+      getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // =========================================================================
-    // 1. PASTE YOUR FIREBASE CONFIG KEYS BELOW
+    // 1. APNA FIREBASE CONFIG YAHAN PASTE KAREIN
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyDiIde13KgeFMMe2HNmr28-A9N6VLdOChM",
@@ -282,29 +330,31 @@
       projectId: "money-spliter-266b9",
       storageBucket: "money-spliter-266b9.firebasestorage.app",
       messagingSenderId: "1073405122896",
-      appId: "G-QWBYFL29MV"
+      appId: "1:1073405122896:web:9b8e5f5c9f42b2d749f455"
     };
 
-    // 2. TRUSTED EDITORS WHITELIST
-    const TRUSTED_EMAILS = ["adityagond0408@gmail.com"];
-    const TRUSTED_PHONES = ["+919506419238"];
+    // 2. ADMIN (SIRF TUM)
+    const ADMIN_EMAILS = ["adityagond0408@gmail.com"];
+    const ADMIN_PHONES = ["+919506419238"];
 
     // =========================================================================
-    // DARK MODE TOGGLE (FIXED)
+    // WHITE / DARK MODE SWITCH (100% WORKING)
     // =========================================================================
     const themeToggle = document.getElementById("themeToggle");
     const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
 
-    function updateThemeIcon() {
+    function syncThemeUI() {
       const isDark = document.documentElement.classList.contains("dark");
       themeIcon.className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+      themeLabel.textContent = isDark ? "White" : "Dark";
     }
-    updateThemeIcon();
+    syncThemeUI();
 
     themeToggle.addEventListener("click", () => {
       const isDark = document.documentElement.classList.toggle("dark");
       localStorage.setItem("splitmate_theme", isDark ? "dark" : "light");
-      updateThemeIcon();
+      syncThemeUI();
     });
 
     // =========================================================================
@@ -316,70 +366,24 @@
 
     let friends = [];
     let expenses = [];
-    let isTrustedEditor = false;
+    let currentUser = null;
+    let isAdmin = false;
+    let unsubFriends = null;
+    let unsubExpenses = null;
     let confirmationResult = null;
+    let udharPopupShownForSession = false;
 
     const colors = ["bg-indigo-600", "bg-emerald-600", "bg-amber-600", "bg-rose-600", "bg-cyan-600", "bg-purple-600"];
     const getColor = (name) => colors[name.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
 
     // =========================================================================
-    // AUTHENTICATION STATE & UI UNLOCK
+    // LOGIN / LOGOUT
     // =========================================================================
-    const authBtn = document.getElementById("authBtn");
-    const roleBadge = document.getElementById("roleBadge");
-    const loginModal = document.getElementById("loginModal");
     const loginError = document.getElementById("loginError");
-
-    function updateEditorUI() {
-      document.querySelectorAll(".editor-only").forEach(el => {
-        el.classList.toggle("hidden", !isTrustedEditor);
-      });
-      document.getElementById("viewerNotice").classList.toggle("hidden", isTrustedEditor);
-
-      if (isTrustedEditor) {
-        roleBadge.innerHTML = `<i class="fa-solid fa-pen-to-square mr-1"></i> Trusted Editor`;
-        roleBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300";
-        authBtn.innerHTML = `<i class="fa-solid fa-right-from-bracket mr-1"></i> Logout`;
-        authBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-800 text-white shadow-sm transition";
-      } else {
-        roleBadge.innerHTML = `<i class="fa-solid fa-eye mr-1"></i> View Only`;
-        roleBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
-        authBtn.innerHTML = `<i class="fa-solid fa-lock mr-1"></i> Trusted Login`;
-        authBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition";
-      }
-      renderAll();
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        const emailOk = user.email && TRUSTED_EMAILS.includes(user.email.toLowerCase());
-        const phoneOk = user.phoneNumber && TRUSTED_PHONES.includes(user.phoneNumber);
-        isTrustedEditor = Boolean(emailOk || phoneOk);
-        if (!isTrustedEditor) {
-          alert(`Signed in as ${user.email || user.phoneNumber}, which is not in the trusted editors list. Staying in View-Only mode.`);
-        }
-      } else {
-        isTrustedEditor = false;
-      }
-      updateEditorUI();
-    });
-
-    authBtn.addEventListener("click", () => {
-      if (auth.currentUser) {
-        signOut(auth);
-      } else {
-        loginError.classList.add("hidden");
-        loginModal.classList.remove("hidden");
-      }
-    });
-
-    document.getElementById("closeModalBtn").addEventListener("click", () => loginModal.classList.add("hidden"));
 
     document.getElementById("googleLoginBtn").addEventListener("click", async () => {
       try {
-        const provider = new GoogleAuthProvider();
-        await signInWithPopup(auth, provider);
-        loginModal.classList.add("hidden");
+        await signInWithPopup(auth, new GoogleAuthProvider());
       } catch (err) {
         loginError.textContent = err.message;
         loginError.classList.remove("hidden");
@@ -403,60 +407,126 @@
 
     document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
       try {
-        const code = document.getElementById("otpCodeInput").value.trim();
-        await confirmationResult.confirm(code);
-        loginModal.classList.add("hidden");
+        await confirmationResult.confirm(document.getElementById("otpCodeInput").value.trim());
       } catch (err) {
         loginError.textContent = "Invalid OTP code. Please try again.";
         loginError.classList.remove("hidden");
       }
     });
 
-    // =========================================================================
-    // REAL-TIME FIRESTORE LISTENERS (FRIENDS & EXPENSES)
-    // =========================================================================
-    const syncStatus = document.getElementById("syncStatus");
-
-    onSnapshot(query(collection(db, "friends"), orderBy("createdAt", "asc")), (snapshot) => {
-      friends = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      syncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Live 24/7 Sync`;
-      renderAll();
-    }, (err) => {
-      syncStatus.innerHTML = `<span class="text-rose-500">Sync Error: Check Firebase Config</span>`;
-      console.error("Friends listener error:", err);
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      udharPopupShownForSession = false;
+      signOut(auth);
     });
 
-    onSnapshot(query(collection(db, "expenses"), orderBy("createdAt", "desc")), (snapshot) => {
-      expenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderAll();
-    }, (err) => console.error("Expenses listener error:", err));
+    document.getElementById("closeUdharPopupBtn").addEventListener("click", () => {
+      document.getElementById("udharPopupModal").classList.add("hidden");
+    });
 
     // =========================================================================
-    // ADD / DELETE FRIENDS & EXPENSES
+    // AUTH STATE & ROLE ROUTING
+    // =========================================================================
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const loginGate = document.getElementById("loginGate");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const roleBadge = document.getElementById("roleBadge");
+      const syncStatus = document.getElementById("syncStatus");
+
+      if (!user) {
+        isAdmin = false;
+        udharPopupShownForSession = false;
+        if (unsubFriends) unsubFriends();
+        if (unsubExpenses) unsubExpenses();
+        loginGate.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
+        roleBadge.classList.add("hidden");
+        document.getElementById("adminDashboard").classList.add("hidden");
+        document.getElementById("friendDashboard").classList.add("hidden");
+        document.getElementById("unmappedNotice").classList.add("hidden");
+        document.getElementById("udharPopupModal").classList.add("hidden");
+        syncStatus.textContent = "Login required to view balance";
+        return;
+      }
+
+      loginGate.classList.add("hidden");
+      logoutBtn.classList.remove("hidden");
+      roleBadge.classList.remove("hidden");
+
+      const emailMatch = user.email && ADMIN_EMAILS.includes(user.email.toLowerCase());
+      const phoneMatch = user.phoneNumber && ADMIN_PHONES.includes(user.phoneNumber);
+      isAdmin = Boolean(emailMatch || phoneMatch);
+
+      if (isAdmin) {
+        roleBadge.innerHTML = `<i class="fa-solid fa-crown mr-1 text-amber-500"></i> Admin (Full Edit)`;
+        syncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Admin Live Sync`;
+      } else {
+        roleBadge.innerHTML = `<i class="fa-solid fa-eye mr-1"></i> Personal View`;
+        syncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> ${user.email || user.phoneNumber}`;
+      }
+
+      startRealtimeListeners();
+    });
+
+    function startRealtimeListeners() {
+      if (unsubFriends) unsubFriends();
+      if (unsubExpenses) unsubExpenses();
+
+      let friendsLoaded = false;
+      let expensesLoaded = false;
+
+      unsubFriends = onSnapshot(query(collection(db, "friends"), orderBy("createdAt", "asc")), (snap) => {
+        friends = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        friendsLoaded = true;
+        renderApp(friendsLoaded && expensesLoaded);
+      });
+
+      unsubExpenses = onSnapshot(query(collection(db, "expenses"), orderBy("createdAt", "desc")), (snap) => {
+        expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        expensesLoaded = true;
+        renderApp(friendsLoaded && expensesLoaded);
+      });
+    }
+
+    // =========================================================================
+    // ADMIN ACTIONS: REGISTER FRIEND DIRECTLY FROM WEBSITE
     // =========================================================================
     document.getElementById("addFriendForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!isTrustedEditor) return;
-      const input = document.getElementById("friendNameInput");
-      const name = input.value.trim();
-      if (!name) return;
+      if (!isAdmin) return;
+      const name = document.getElementById("friendNameInput").value.trim();
+      const contact = document.getElementById("friendContactInput").value.trim().toLowerCase();
+      if (!name || !contact) return;
+
       if (friends.some(f => f.name.toLowerCase() === name.toLowerCase())) {
-        alert("Friend already exists in the group!");
+        alert("Yeh naam pehle se registered hai!");
         return;
       }
-      input.value = "";
-      await addDoc(collection(db, "friends"), { name, createdAt: serverTimestamp() });
+      if (friends.some(f => (f.contact || "").toLowerCase() === contact)) {
+        alert("Yeh Gmail/Phone pehle se kisi friend se linked hai!");
+        return;
+      }
+
+      document.getElementById("friendNameInput").value = "";
+      document.getElementById("friendContactInput").value = "";
+      await addDoc(collection(db, "friends"), { name, contact, createdAt: serverTimestamp() });
     });
 
+    window.editFriendContact = async (id, name, oldContact) => {
+      if (!isAdmin) return;
+      const updated = prompt(`${name} ka Gmail ya Phone (+91...) update karein:`, oldContact || "");
+      if (updated === null) return;
+      await updateDoc(doc(db, "friends", id), { contact: updated.trim().toLowerCase() });
+    };
+
     window.removeFriend = async (id, name) => {
-      if (!isTrustedEditor) return;
-      if (!confirm(`Remove ${name} from the group?`)) return;
+      if (!isAdmin || !confirm(`${name} ko group se hatayein?`)) return;
       await deleteDoc(doc(db, "friends", id));
     };
 
     document.getElementById("expenseForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!isTrustedEditor) return;
+      if (!isAdmin) return;
       const item = document.getElementById("itemInput").value.trim();
       const amount = parseFloat(document.getElementById("amountInput").value);
       const category = document.getElementById("categoryInput").value;
@@ -464,7 +534,7 @@
       const splitBetween = Array.from(document.querySelectorAll(".participant-cb:checked")).map(cb => cb.value);
 
       if (!item || isNaN(amount) || amount <= 0 || !paidBy || splitBetween.length === 0) {
-        alert("Please fill all fields and select at least one friend to split with.");
+        alert("Saari details bharein aur kam se kam 1 friend select karein.");
         return;
       }
 
@@ -473,32 +543,22 @@
       updateSplitPreview();
 
       await addDoc(collection(db, "expenses"), {
-        item,
-        amount,
-        category,
-        paidBy,
-        splitBetween,
+        item, amount, category, paidBy, splitBetween,
         dateStr: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
         createdAt: serverTimestamp()
       });
     });
 
     window.deleteExpense = async (id) => {
-      if (!isTrustedEditor) return;
-      if (!confirm("Delete this expense entry?")) return;
+      if (!isAdmin || !confirm("Is expense ko delete karein?")) return;
       await deleteDoc(doc(db, "expenses", id));
     };
 
-    // =========================================================================
-    // LIVE SPLIT PREVIEW & TOGGLE ALL
-    // =========================================================================
     function updateSplitPreview() {
       const amt = parseFloat(document.getElementById("amountInput").value) || 0;
       const count = document.querySelectorAll(".participant-cb:checked").length;
-      const perPerson = count > 0 ? (amt / count).toFixed(2) : "0.00";
-      document.getElementById("splitPreview").textContent = `₹${perPerson} / person (${count} selected)`;
+      document.getElementById("splitPreview").textContent = `₹${count > 0 ? (amt / count).toFixed(2) : "0.00"} / person (${count} selected)`;
     }
-
     document.getElementById("amountInput").addEventListener("input", updateSplitPreview);
     document.getElementById("toggleAllBtn").addEventListener("click", () => {
       const cbs = document.querySelectorAll(".participant-cb");
@@ -508,47 +568,9 @@
     });
 
     // =========================================================================
-    // RENDER DASHBOARD (FRIENDS, BALANCES, SETTLEMENTS, LOG)
+    // CALCULATIONS & RENDERING
     // =========================================================================
-    function renderAll() {
-      // 1. Friends List & Dropdowns
-      const friendsList = document.getElementById("friendsList");
-      const paidBySelect = document.getElementById("paidBySelect");
-      const splitParticipants = document.getElementById("splitParticipants");
-
-      document.getElementById("friendCount").textContent = friends.length;
-
-      if (friends.length === 0) {
-        friendsList.innerHTML = `<p class="text-xs text-slate-400">No friends added yet. ${isTrustedEditor ? "Type a name above and click Add!" : "Waiting for editor to add friends."}</p>`;
-        paidBySelect.innerHTML = `<option value="">-- Add friends first --</option>`;
-        splitParticipants.innerHTML = `<p class="text-xs text-slate-400 col-span-2">Add friends above first.</p>`;
-      } else {
-        friendsList.innerHTML = friends.map(f => `
-          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
-            <span class="w-5 h-5 rounded-full ${getColor(f.name)} text-white text-[10px] flex items-center justify-center font-bold">
-              ${f.name.charAt(0).toUpperCase()}
-            </span>
-            ${f.name}
-            ${isTrustedEditor ? `<button onclick="removeFriend('${f.id}', '${f.name.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-rose-500 ml-0.5"><i class="fa-solid fa-xmark"></i></button>` : ""}
-          </span>
-        `).join("");
-
-        const prevPayer = paidBySelect.value;
-        paidBySelect.innerHTML = friends.map(f => `<option value="${f.name}">${f.name}</option>`).join("");
-        if (friends.some(f => f.name === prevPayer)) paidBySelect.value = prevPayer;
-
-        splitParticipants.innerHTML = friends.map(f => `
-          <label class="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
-            <input type="checkbox" value="${f.name}" checked class="participant-cb rounded text-indigo-600 focus:ring-indigo-500" />
-            <span class="truncate">${f.name}</span>
-          </label>
-        `).join("");
-
-        document.querySelectorAll(".participant-cb").forEach(cb => cb.addEventListener("change", updateSplitPreview));
-        updateSplitPreview();
-      }
-
-      // 2. Calculate Balances
+    function computeFinances() {
       const balances = {};
       friends.forEach(f => balances[f.name] = 0);
 
@@ -569,36 +591,7 @@
         }
       });
 
-      document.getElementById("totalSpend").textContent = `₹${totalSpend.toFixed(2)}`;
-      document.getElementById("expenseCount").textContent = expenses.length;
-
-      // Render Individual Balances
-      const balancesList = document.getElementById("balancesList");
-      const names = Object.keys(balances);
-      if (names.length === 0) {
-        balancesList.innerHTML = `<p class="text-xs text-slate-400">No balances yet.</p>`;
-      } else {
-        balancesList.innerHTML = names.map(name => {
-          const val = balances[name];
-          const isPos = val > 0.01;
-          const isNeg = val < -0.01;
-          const badge = isPos
-            ? `<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">+₹${val.toFixed(2)}</span>`
-            : isNeg
-              ? `<span class="text-xs font-bold text-rose-600 dark:text-rose-400">-₹${Math.abs(val).toFixed(2)}</span>`
-              : `<span class="text-xs font-medium text-slate-400">Settled</span>`;
-          return `
-            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-              <span class="text-sm font-semibold">${name}</span>
-              ${badge}
-            </div>
-          `;
-        }).join("");
-      }
-
-      // 3. Optimal Debt Simplification (Who Pays Whom)
-      const debtors = [];
-      const creditors = [];
+      const debtors = [], creditors = [];
       Object.entries(balances).forEach(([name, bal]) => {
         if (bal < -0.01) debtors.push({ name, amount: -bal });
         else if (bal > 0.01) creditors.push({ name, amount: bal });
@@ -615,59 +608,222 @@
         if (creditors[j].amount < 0.01) j++;
       }
 
-      const settlementsList = document.getElementById("settlementsList");
-      if (settlements.length === 0) {
-        settlementsList.innerHTML = `<p class="text-xs text-slate-400">Everyone is squared up!</p>`;
-      } else {
-        settlementsList.innerHTML = settlements.map(s => `
-          <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/60 flex items-center justify-between text-xs">
-            <span><strong class="text-rose-600 dark:text-rose-400">${s.from}</strong> <i class="fa-solid fa-arrow-right mx-1 text-slate-400"></i> <strong class="text-emerald-600 dark:text-emerald-400">${s.to}</strong></span>
-            <span class="font-extrabold text-sm">₹${s.amount.toFixed(2)}</span>
-          </div>
-        `).join("");
-      }
+      return { balances, settlements, totalSpend };
+    }
 
-      // 4. Expense History
-      const filterCat = document.getElementById("filterCategory").value;
-      const filtered = filterCat === "ALL" ? expenses : expenses.filter(e => e.category === filterCat);
-      const expensesList = document.getElementById("expensesList");
+    function renderApp(dataReady = false) {
+      if (!currentUser) return;
+      const { balances, settlements, totalSpend } = computeFinances();
 
-      if (filtered.length === 0) {
-        expensesList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No expenses recorded yet.</p>`;
+      if (isAdmin) {
+        document.getElementById("adminDashboard").classList.remove("hidden");
+        document.getElementById("friendDashboard").classList.add("hidden");
+        document.getElementById("unmappedNotice").classList.add("hidden");
+        renderAdminDashboard(balances, settlements, totalSpend);
       } else {
-        expensesList.innerHTML = filtered.map(exp => `
-          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-sm truncate">${exp.item}</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-semibold">${exp.category}</span>
-              </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Paid by <strong class="text-slate-700 dark:text-slate-200">${exp.paidBy}</strong> • Split with ${(exp.splitBetween || []).join(", ")} • ${exp.dateStr || ""}
-              </p>
-            </div>
-            <div class="flex items-center gap-3 shrink-0">
-              <span class="font-extrabold text-base text-slate-900 dark:text-white">₹${Number(exp.amount).toFixed(2)}</span>
-              ${isTrustedEditor ? `<button onclick="deleteExpense('${exp.id}')" title="Delete" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button>` : ""}
-            </div>
-          </div>
-        `).join("");
+        document.getElementById("adminDashboard").classList.add("hidden");
+        const userEmail = (currentUser.email || "").toLowerCase();
+        const userPhone = (currentUser.phoneNumber || "").toLowerCase();
+
+        const matchedFriend = friends.find(f => {
+          const c = (f.contact || "").toLowerCase();
+          return c && (c === userEmail || c === userPhone);
+        });
+
+        if (!matchedFriend) {
+          document.getElementById("friendDashboard").classList.add("hidden");
+          document.getElementById("unmappedNotice").classList.remove("hidden");
+          document.getElementById("unmappedUserText").textContent = `Aapka Login ID: ${currentUser.email || currentUser.phoneNumber}`;
+        } else {
+          document.getElementById("unmappedNotice").classList.add("hidden");
+          document.getElementById("friendDashboard").classList.remove("hidden");
+          renderFriendPersonalDashboard(matchedFriend.name, balances, settlements, dataReady);
+        }
       }
     }
 
-    document.getElementById("filterCategory").addEventListener("change", renderAll);
+    // -------------------------------------------------------------------------
+    // FRIEND PERSONAL DASHBOARD + UDHAR POP-UP ON LOGIN
+    // -------------------------------------------------------------------------
+    function renderFriendPersonalDashboard(friendName, balances, settlements, dataReady) {
+      document.getElementById("friendHelloName").textContent = friendName;
+      const net = balances[friendName] || 0;
+      const titleEl = document.getElementById("personalStatusTitle");
+      const subEl = document.getElementById("personalStatusSub");
 
-    // =========================================================================
-    // WHATSAPP SUMMARY EXPORT
-    // =========================================================================
+      if (net > 0.01) {
+        titleEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400">Aapko ₹${net.toFixed(2)} Lena Hai</span>`;
+        subEl.textContent = "Aapne apne hisse se zyada kharch kiya hai. Neeche dekhein kaun aapko paise dega.";
+      } else if (net < -0.01) {
+        titleEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400">Aapko ₹${Math.abs(net).toFixed(2)} Dena Hai</span>`;
+        subEl.textContent = "Neeche dekhein aapko kisko kitne paise transfer karne hain.";
+      } else {
+        titleEl.innerHTML = `<span class="text-slate-700 dark:text-slate-200">₹0.00 — Sab Hisaab Clear Hai!</span>`;
+        subEl.textContent = "Aapko na kisi ko dena hai, na kisi se lena hai.";
+      }
+
+      const mySettlements = settlements.filter(s => s.from === friendName || s.to === friendName);
+      const settleContainer = document.getElementById("friendPersonalSettlements");
+      if (mySettlements.length === 0) {
+        settleContainer.innerHTML = `<p class="text-xs text-slate-400">Koi pending payment nahi hai.</p>`;
+      } else {
+        settleContainer.innerHTML = mySettlements.map(s => {
+          if (s.from === friendName) {
+            return `
+              <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-center justify-between text-xs">
+                <span>Aapko <strong>${s.to}</strong> ko dena hai</span>
+                <span class="font-extrabold text-sm text-rose-600 dark:text-rose-400">₹${s.amount.toFixed(2)}</span>
+              </div>`;
+          } else {
+            return `
+              <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-center justify-between text-xs">
+                <span><strong>${s.from}</strong> aapko dega</span>
+                <span class="font-extrabold text-sm text-emerald-600 dark:text-emerald-400">+₹${s.amount.toFixed(2)}</span>
+              </div>`;
+          }
+        }).join("");
+      }
+
+      // Trigger Pop-Up Alert immediately on login if friend has udhar (net < -0.01)
+      if (dataReady && !udharPopupShownForSession && net < -0.01) {
+        udharPopupShownForSession = true;
+        document.getElementById("popupFriendName").textContent = friendName;
+        document.getElementById("popupUdharAmount").textContent = `₹${Math.abs(net).toFixed(2)}`;
+        const toPayList = mySettlements.filter(s => s.from === friendName);
+        document.getElementById("popupPayDetails").innerHTML = toPayList.map(s => `
+          <div class="flex justify-between items-center py-1 border-b border-slate-200 dark:border-slate-700 last:border-0">
+            <span>Kisko dena hai: <strong>${s.to}</strong></span>
+            <span class="font-bold text-rose-600 dark:text-rose-400">₹${s.amount.toFixed(2)}</span>
+          </div>
+        `).join("");
+        document.getElementById("udharPopupModal").classList.remove("hidden");
+      }
+
+      const myExpenses = expenses.filter(e => e.paidBy === friendName || (e.splitBetween || []).includes(friendName));
+      const expContainer = document.getElementById("friendPersonalExpenses");
+      if (myExpenses.length === 0) {
+        expContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Aapke naam par abhi koi kharcha nahi hai.</p>`;
+      } else {
+        expContainer.innerHTML = myExpenses.map(exp => {
+          const parts = exp.splitBetween || [];
+          const myShare = parts.includes(friendName) ? (Number(exp.amount) / parts.length) : 0;
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-sm">${exp.item}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-semibold">${exp.category}</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Paid by <strong>${exp.paidBy === friendName ? "Aap (You)" : exp.paidBy}</strong> • Total: ₹${Number(exp.amount).toFixed(2)} • ${exp.dateStr || ""}
+                </p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="block text-[10px] text-slate-400">Aapka Hissa</span>
+                <span class="font-extrabold text-sm">₹${myShare.toFixed(2)}</span>
+              </div>
+            </div>`;
+        }).join("");
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // ADMIN FULL DASHBOARD
+    // -------------------------------------------------------------------------
+    function renderAdminDashboard(balances, settlements, totalSpend) {
+      document.getElementById("totalSpend").textContent = `₹${totalSpend.toFixed(2)}`;
+      document.getElementById("friendCount").textContent = friends.length;
+      document.getElementById("expenseCount").textContent = expenses.length;
+
+      const friendsList = document.getElementById("friendsList");
+      const paidBySelect = document.getElementById("paidBySelect");
+      const splitParticipants = document.getElementById("splitParticipants");
+
+      if (friends.length === 0) {
+        friendsList.innerHTML = `<p class="text-xs text-slate-400">Upar se friends aur unka Gmail register karein.</p>`;
+        paidBySelect.innerHTML = `<option value="">-- Register friends first --</option>`;
+        splitParticipants.innerHTML = `<p class="text-xs text-slate-400 col-span-2">Register friends first.</p>`;
+      } else {
+        friendsList.innerHTML = friends.map(f => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-full ${getColor(f.name)} text-white text-[10px] flex items-center justify-center font-bold shrink-0">
+                ${f.name.charAt(0).toUpperCase()}
+              </span>
+              <div class="truncate">
+                <p class="font-bold truncate">${f.name}</p>
+                <p class="text-[11px] text-emerald-600 dark:text-emerald-400 truncate">${f.contact || "No Gmail linked"}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <button type="button" onclick="editFriendContact('${f.id}', '${f.name.replace(/'/g, "\\'")}', '${(f.contact || "").replace(/'/g, "\\'")}')" title="Edit Gmail/Phone" class="text-indigo-500 hover:text-indigo-700">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button type="button" onclick="removeFriend('${f.id}', '${f.name.replace(/'/g, "\\'")}')" title="Remove" class="text-slate-400 hover:text-rose-500">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        `).join("");
+
+        const prevPayer = paidBySelect.value;
+        paidBySelect.innerHTML = friends.map(f => `<option value="${f.name}">${f.name}</option>`).join("");
+        if (friends.some(f => f.name === prevPayer)) paidBySelect.value = prevPayer;
+
+        splitParticipants.innerHTML = friends.map(f => `
+          <label class="flex items-center gap-2 text-xs font-medium cursor-pointer p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+            <input type="checkbox" value="${f.name}" checked class="participant-cb rounded text-indigo-600" />
+            <span class="truncate">${f.name}</span>
+          </label>
+        `).join("");
+        document.querySelectorAll(".participant-cb").forEach(cb => cb.addEventListener("change", updateSplitPreview));
+        updateSplitPreview();
+      }
+
+      document.getElementById("balancesList").innerHTML = Object.keys(balances).map(name => {
+        const val = balances[name];
+        const badge = val > 0.01
+          ? `<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">+₹${val.toFixed(2)}</span>`
+          : val < -0.01
+            ? `<span class="text-xs font-bold text-rose-600 dark:text-rose-400">-₹${Math.abs(val).toFixed(2)}</span>`
+            : `<span class="text-xs text-slate-400">Settled</span>`;
+        return `<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span class="text-sm font-semibold">${name}</span>${badge}</div>`;
+      }).join("") || `<p class="text-xs text-slate-400">No balances yet.</p>`;
+
+      document.getElementById("settlementsList").innerHTML = settlements.map(s => `
+        <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 flex items-center justify-between text-xs">
+          <span><strong class="text-rose-600 dark:text-rose-400">${s.from}</strong> <i class="fa-solid fa-arrow-right mx-1 text-slate-400"></i> <strong class="text-emerald-600 dark:text-emerald-400">${s.to}</strong></span>
+          <span class="font-extrabold text-sm">₹${s.amount.toFixed(2)}</span>
+        </div>
+      `).join("") || `<p class="text-xs text-slate-400">Everyone is squared up!</p>`;
+
+      const filterCat = document.getElementById("filterCategory").value;
+      const filtered = filterCat === "ALL" ? expenses : expenses.filter(e => e.category === filterCat);
+      document.getElementById("expensesList").innerHTML = filtered.map(exp => `
+        <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm truncate">${exp.item}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-semibold">${exp.category}</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Paid by <strong>${exp.paidBy}</strong> • Split with ${(exp.splitBetween || []).join(", ")} • ${exp.dateStr || ""}
+            </p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="font-extrabold text-base">₹${Number(exp.amount).toFixed(2)}</span>
+            <button type="button" onclick="deleteExpense('${exp.id}')" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        </div>
+      `).join("") || `<p class="text-xs text-slate-400 text-center py-6">No expenses yet.</p>`;
+    }
+
+    document.getElementById("filterCategory").addEventListener("change", () => renderApp(true));
+
     document.getElementById("exportBtn").addEventListener("click", () => {
-      let text = `*SplitMate Expense Summary*\nTotal Spend: ${document.getElementById("totalSpend").textContent}\n\n*Settlements:*\n`;
-      const rows = document.querySelectorAll("#settlementsList > div");
-      if (rows.length === 0) text += "All settled up!\n";
-      rows.forEach(r => text += `• ${r.innerText.replace(/\s+/g, " ")}\n`);
-      text += `\nLive Tracker: ${window.location.href}`;
+      const text = `Apna hisaab check karne ke liye is link par jayein aur apne Google account se login karein:\n${window.location.href}`;
       navigator.clipboard.writeText(text);
-      alert("WhatsApp summary copied to clipboard!");
+      alert("Invite link copied! WhatsApp par group mein bhej dein.");
     });
   </script>
 </body>
