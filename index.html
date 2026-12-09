@@ -1,1547 +1,674 @@
 <!DOCTYPE html>
-<html lang="en" class="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SplitMate — 24/7 Cloud Daily Expense Splitter</title>
-  <!-- Load Google Font: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Load Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <title>SplitMate — 24/7 Daily Expense Splitter</title>
+  <!-- Configure Tailwind class-based dark mode BEFORE loading CDN -->
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          }
-        }
-      }
-    };
+    window.tailwind = { config: { darkMode: 'class' } };
+    if (localStorage.getItem('splitmate_theme') === 'dark' ||
+       (!localStorage.getItem('splitmate_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
   </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- Custom Confirmation Modal (Replaces native confirm()) -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
-      <div class="flex items-center gap-3 text-rose-600 dark:text-rose-500 mb-3">
-        <div class="p-2.5 bg-rose-100 dark:bg-rose-950/60 rounded-xl">
-          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-        </div>
-        <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Confirm Action</h3>
-      </div>
-      <p id="modal-message" class="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
-        Are you sure you want to proceed?
-      </p>
-      <div class="flex items-center justify-end gap-3">
-        <button id="modal-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-          Cancel
-        </button>
-        <button id="modal-confirm-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition">
-          Confirm
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Trusted User Login Modal (Google + Phone OTP) -->
-  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
-      <button type="button" onclick="closeAuthModal()" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-
-      <div class="flex items-center gap-3 mb-4">
-        <div class="w-11 h-11 rounded-2xl bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-          <i data-lucide="shield-check" class="w-6 h-6"></i>
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          <i class="fa-solid fa-wallet"></i>
         </div>
         <div>
-          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Trusted Editor Login</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Verify with an authorized Google account or phone</p>
+          <h1 class="font-extrabold text-lg tracking-tight leading-none">SplitMate</h1>
+          <span id="syncStatus" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1 mt-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Connecting live...
+          </span>
         </div>
       </div>
 
-      <!-- Direct Google Login -->
-      <button
-        type="button"
-        onclick="loginWithGoogle()"
-        class="w-full py-3 px-4 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-3 active:scale-[0.99]"
-      >
-        <svg class="w-5 h-5" viewBox="0 0 24 24">
-          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-        </svg>
-        <span>Continue with Google</span>
-      </button>
-
-      <!-- Divider -->
-      <div class="relative my-5">
-        <div class="absolute inset-0 flex items-center">
-          <div class="w-full border-t border-slate-200 dark:border-slate-800"></div>
-        </div>
-        <div class="relative flex justify-center text-xs uppercase">
-          <span class="bg-white dark:bg-slate-900 px-3 text-slate-400 font-semibold">Or verify via Phone OTP</span>
-        </div>
-      </div>
-
-      <!-- Step 1: Phone Number Input -->
-      <div id="phone-step-1" class="space-y-3">
-        <label for="login-phone-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-          Mobile Number (with country code)
-        </label>
-        <div class="flex gap-2">
-          <input
-            type="tel"
-            id="login-phone-input"
-            value="+91"
-            placeholder="+919506419238"
-            class="flex-1 px-3.5 py-2.5 text-sm font-medium rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-          <button
-            type="button"
-            id="send-otp-btn"
-            onclick="sendPhoneOTP()"
-            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition shrink-0"
-          >
-            Send OTP
-          </button>
-        </div>
-        <!-- Invisible reCAPTCHA container -->
-        <div id="recaptcha-container"></div>
-      </div>
-
-      <!-- Step 2: OTP Input (Hidden until OTP sent) -->
-      <div id="phone-step-2" class="hidden space-y-3 mt-4 pt-4 border-t border-slate-200 dark:border-slate-800">
-        <label for="login-otp-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-          Enter 6-Digit SMS OTP
-        </label>
-        <div class="flex gap-2">
-          <input
-            type="text"
-            id="login-otp-input"
-            maxlength="6"
-            placeholder="123456"
-            class="flex-1 px-3.5 py-2.5 text-sm font-bold tracking-widest rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          />
-          <button
-            type="button"
-            id="verify-otp-btn"
-            onclick="verifyPhoneOTP()"
-            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition shrink-0"
-          >
-            Verify
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Brand Logo & Live Status -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
-          <i data-lucide="wallet" class="w-5 h-5"></i>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
-              Split<span class="text-indigo-600 dark:text-indigo-400">Mate</span>
-            </h1>
-            <!-- Live Sync Dot -->
-            <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-              Connecting...
-            </span>
-          </div>
-          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block truncate">
-            24/7 Cloud Group Expense Tracker
-          </p>
-        </div>
-      </div>
-
-      <!-- Header Actions & Role Badge -->
-      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-        <!-- Access Mode Badge -->
-        <div id="role-badge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-          <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-500"></i>
-          <span>View Only</span>
-        </div>
-
-        <!-- Auth Button (Login / Logout) -->
-        <button
-          id="auth-action-btn"
-          onclick="openAuthModal()"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95"
-        >
-          <i data-lucide="lock" class="w-4 h-4"></i>
-          <span>Trusted Login</span>
-        </button>
+      <div class="flex items-center gap-2">
+        <!-- Access Badge -->
+        <span id="roleBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          <i class="fa-solid fa-eye mr-1"></i> View Only
+        </span>
 
         <!-- Export WhatsApp Summary -->
-        <button onclick="copySummaryToClipboard()" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition active:scale-95" title="Copy formatted summary for WhatsApp">
-          <i data-lucide="share-2" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Export</span>
+        <button id="exportBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 transition">
+          <i class="fa-brands fa-whatsapp mr-1"></i> Share Summary
         </button>
 
-        <!-- Trusted-Only Reset Button -->
-        <button id="reset-all-btn" onclick="confirmResetAll()" type="button" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200/70 dark:border-rose-800/50 transition active:scale-95" title="Clear all data">
-          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        <!-- Dark Mode Toggle -->
+        <button id="themeToggle" title="Toggle Dark Mode" class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center transition">
+          <i id="themeIcon" class="fa-solid fa-moon"></i>
         </button>
 
-        <!-- Dark/Light Theme Toggle -->
-        <button id="theme-toggle" onclick="toggleTheme()" type="button" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="Toggle Dark Mode">
-          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
-          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        <!-- Auth Button -->
+        <button id="authBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+          <i class="fa-solid fa-lock mr-1"></i> Trusted Login
         </button>
       </div>
     </div>
   </header>
 
-  <!-- View-Only / Unauthorized Notice Banner -->
-  <div id="access-banner" class="bg-indigo-50/90 dark:bg-indigo-950/40 border-b border-indigo-100 dark:border-indigo-900/50 px-4 py-2.5 text-center text-xs text-indigo-800 dark:text-indigo-200">
-    <span class="inline-flex items-center gap-1.5 font-medium">
-      <i data-lucide="info" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0"></i>
-      <span id="access-banner-text">You are viewing live group expenses in <strong>Read-Only Mode</strong>. Trusted editors can sign in to add or edit entries.</span>
-    </span>
-  </div>
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
 
-  <!-- Main Content Grid -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-    
-    <!-- Top Summary KPI Strip -->
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-      <!-- Total Group Spend -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Group Spend</p>
-          <p id="kpi-total-spend" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">₹0.00</p>
-          <p id="kpi-expense-count" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Across 0 expenses</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-          <i data-lucide="indian-rupee" class="w-6 h-6"></i>
-        </div>
+    <!-- Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Group Spend</p>
+        <p id="totalSpend" class="text-2xl font-extrabold mt-1 text-slate-900 dark:text-white">₹0.00</p>
       </div>
-
-      <!-- Average Per Person -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Avg. Share / Friend</p>
-          <p id="kpi-avg-share" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">₹0.00</p>
-          <p id="kpi-friend-count" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0 friends in group</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 flex items-center justify-center">
-          <i data-lucide="users" class="w-6 h-6"></i>
-        </div>
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Active Friends</p>
+        <p id="friendCount" class="text-2xl font-extrabold mt-1 text-indigo-600 dark:text-indigo-400">0</p>
       </div>
-
-      <!-- Pending Settlements -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Settlements Needed</p>
-          <p id="kpi-settlement-count" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">All Settled</p>
-          <p id="kpi-top-category" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Top category: —</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-          <i data-lucide="arrow-left-right" class="w-6 h-6"></i>
-        </div>
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Entries</p>
+        <p id="expenseCount" class="text-2xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">0</p>
       </div>
     </section>
 
-    <!-- Two-Column Workspace -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      
-      <!-- LEFT COLUMN: Friends Management & Add Expense Form (5 cols on lg) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Column: Friends + Add Expense -->
       <div class="lg:col-span-5 space-y-6">
-        
-        <!-- 1. Manage Friends Card -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm relative">
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-2">
-              <i data-lucide="user-plus" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
-              <h2 class="text-base font-bold text-slate-900 dark:text-white">Group Friends</h2>
-            </div>
-            <span id="friends-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-              0 Members
-            </span>
+
+        <!-- Friends Manager -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-base flex items-center gap-2">
+              <i class="fa-solid fa-users text-indigo-500"></i> Friends Group
+            </h2>
+            <span class="text-xs text-slate-400">Synced live</span>
           </div>
 
-          <!-- Add Friend Form (Trusted Editors Only) -->
-          <form id="add-friend-form" class="flex gap-2 mb-4">
-            <input
-              type="text"
-              id="friend-name-input"
-              placeholder="Enter friend's name (e.g., Rahul)"
-              maxlength="24"
-              required
-              disabled
-              class="editor-control flex-1 min-w-0 px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
-            />
-            <button
-              type="submit"
-              disabled
-              class="editor-control px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
+          <!-- Add Friend Form (Editor Only) -->
+          <form id="addFriendForm" class="editor-only hidden flex gap-2 mb-4">
+            <input id="friendNameInput" type="text" placeholder="Enter friend's name..." required
+              class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
               Add
             </button>
           </form>
 
-          <!-- Friends Chips List -->
-          <div id="friends-list" class="flex flex-wrap gap-2">
-            <!-- Populated dynamically via JS -->
+          <!-- Friends Pills -->
+          <div id="friendsList" class="flex flex-wrap gap-2">
+            <p class="text-xs text-slate-400 italic">Loading friends...</p>
           </div>
         </div>
 
-        <!-- 2. Add Daily Expense Card -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-          <div class="flex items-center justify-between mb-5">
-            <div class="flex items-center gap-2">
-              <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
-              <h2 class="text-base font-bold text-slate-900 dark:text-white">Add Daily Expense</h2>
-            </div>
-            <span id="form-lock-pill" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
-              <i data-lucide="lock" class="w-3 h-3"></i> Locked
-            </span>
-          </div>
+        <!-- Add Expense Form (Editor Only) -->
+        <div id="expenseCard" class="editor-only hidden bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h2 class="font-bold text-base flex items-center gap-2 mb-4">
+            <i class="fa-solid fa-circle-plus text-emerald-500"></i> Log Daily Expense
+          </h2>
 
-          <form id="add-expense-form" class="space-y-4">
-            <!-- Item / Description -->
+          <form id="expenseForm" class="space-y-3.5">
             <div>
-              <label for="expense-item" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
-                Item / Description
-              </label>
-              <input
-                type="text"
-                id="expense-item"
-                placeholder="e.g., Evening Chai & Samosa, Uber Cab, Pizza"
-                maxlength="50"
-                required
-                disabled
-                class="editor-control w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
-              />
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Item / Description</label>
+              <input id="itemInput" type="text" placeholder="e.g., Chai & Samosa, Auto fare, Lunch" required
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
 
-            <!-- Amount & Category Row -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="expense-amount" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
-                  Amount (₹)
-                </label>
-                <div class="relative">
-                  <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400 font-semibold text-sm">₹</span>
-                  <input
-                    type="number"
-                    id="expense-amount"
-                    placeholder="0.00"
-                    step="0.01"
-                    min="0.01"
-                    required
-                    disabled
-                    class="editor-control w-full pl-8 pr-3.5 py-2.5 text-sm font-semibold rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                  />
-                </div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Amount (₹)</label>
+                <input id="amountInput" type="number" step="0.01" min="0.01" placeholder="0.00" required
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
-
               <div>
-                <label for="expense-category" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
-                  Category
-                </label>
-                <select
-                  id="expense-category"
-                  disabled
-                  class="editor-control w-full px-3 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                >
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Category</label>
+                <select id="categoryInput"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                   <option value="Food & Drinks">🍔 Food & Drinks</option>
                   <option value="Travel">🚕 Travel</option>
                   <option value="Groceries">🛒 Groceries</option>
                   <option value="Entertainment">🎬 Entertainment</option>
-                  <option value="Rent & Bills">🏠 Rent & Bills</option>
                   <option value="Other">📦 Other</option>
                 </select>
               </div>
             </div>
 
-            <!-- Who Paid -->
             <div>
-              <label for="expense-payer" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
-                Who Paid?
-              </label>
-              <select
-                id="expense-payer"
-                required
-                disabled
-                class="editor-control w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <!-- Populated dynamically via JS -->
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Paid By</label>
+              <select id="paidBySelect" required
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">-- Add friends first --</option>
               </select>
             </div>
 
-            <!-- Split Between Checkboxes -->
             <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                  Split Between
-                </span>
-                <button
-                  type="button"
-                  id="toggle-select-all"
-                  onclick="toggleAllParticipants()"
-                  disabled
-                  class="editor-control text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Deselect All
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Split Between</label>
+                <button type="button" id="toggleAllBtn" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                  Toggle All
                 </button>
               </div>
-              <div id="split-participants-container" class="grid grid-cols-2 gap-2">
-                <!-- Checkboxes populated dynamically via JS -->
+              <div id="splitParticipants" class="grid grid-cols-2 gap-2 max-h-36 overflow-y-auto custom-scroll p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40">
+                <p class="text-xs text-slate-400 col-span-2">Add friends above to select participants.</p>
               </div>
-              <p id="split-preview-text" class="text-xs text-slate-500 dark:text-slate-400 mt-2">
-                Select friends to see per-person split
-              </p>
+              <p id="splitPreview" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">₹0.00 / person</p>
             </div>
 
-            <!-- Submit Button -->
-            <button
-              type="submit"
-              disabled
-              class="editor-control w-full py-3 px-4 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 transition active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-              <span>Add & Split Expense</span>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+              Save Expense
             </button>
           </form>
         </div>
+
+        <!-- Read-Only Notice for Public Visitors -->
+        <div id="viewerNotice" class="bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900 p-4 rounded-2xl text-xs text-indigo-800 dark:text-indigo-200">
+          <p class="font-bold mb-1"><i class="fa-solid fa-shield-halved mr-1"></i> Public View-Only Mode</p>
+          <p class="opacity-90">Anyone with this link can view live balances and expenses 24/7. Click <strong>Trusted Login</strong> at the top to add or edit entries.</p>
+        </div>
       </div>
 
-      <!-- RIGHT COLUMN: Balances, Settle Up & Expense History (7 cols on lg) -->
+      <!-- Right Column: Balances, Settlements & History -->
       <div class="lg:col-span-7 space-y-6">
-        
-        <!-- 3. Individual Balances & Settle Up Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          
-          <!-- Individual Net Balances -->
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-2">
-                <i data-lucide="scale" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Net Balances</h2>
-              </div>
-              <span class="text-[11px] font-medium text-slate-400">Paid vs. Share</span>
-            </div>
 
-            <div id="balances-list" class="space-y-3 flex-1">
-              <!-- Populated dynamically via JS -->
-            </div>
+        <!-- Net Balances & Settle Up -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h2 class="font-bold text-base mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-scale-balanced text-amber-500"></i> Individual Balances
+            </h2>
+            <div id="balancesList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
           </div>
 
-          <!-- Settle Up / Debt Simplification -->
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-2">
-                <i data-lucide="handshake" class="w-5 h-5 text-emerald-600 dark:text-emerald-400"></i>
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">Settle Up Plan</h2>
-              </div>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
-                Min. Transfers
-              </span>
-            </div>
-
-            <div id="settlements-list" class="space-y-3 flex-1">
-              <!-- Populated dynamically via JS -->
-            </div>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h2 class="font-bold text-base mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-handshake text-emerald-500"></i> Who Pays Whom
+            </h2>
+            <div id="settlementsList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
           </div>
-
         </div>
 
-        <!-- 4. Itemized Expense History Log -->
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-            <div class="flex items-center gap-2">
-              <i data-lucide="receipt" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
-              <h2 class="text-base font-bold text-slate-900 dark:text-white">Expense History</h2>
-            </div>
-
-            <!-- Search & Category Filter -->
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="relative flex-1 sm:flex-initial">
-                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input
-                  type="text"
-                  id="history-search-input"
-                  oninput="renderAll()"
-                  placeholder="Search item..."
-                  class="w-full sm:w-40 pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-
-              <select
-                id="history-category-filter"
-                onchange="renderAll()"
-                class="px-3 py-1.5 text-xs font-medium rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                <option value="ALL">All Categories</option>
-                <option value="Food & Drinks">🍔 Food & Drinks</option>
-                <option value="Travel">🚕 Travel</option>
-                <option value="Groceries">🛒 Groceries</option>
-                <option value="Entertainment">🎬 Entertainment</option>
-                <option value="Rent & Bills">🏠 Rent & Bills</option>
-                <option value="Other">📦 Other</option>
-              </select>
-            </div>
+        <!-- Expense History -->
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="font-bold text-base flex items-center gap-2">
+              <i class="fa-solid fa-receipt text-indigo-500"></i> Daily Expense Log
+            </h2>
+            <select id="filterCategory" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+              <option value="ALL">All Categories</option>
+              <option value="Food & Drinks">Food & Drinks</option>
+              <option value="Travel">Travel</option>
+              <option value="Groceries">Groceries</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Other">Other</option>
+            </select>
           </div>
 
-          <div id="expense-history-list" class="space-y-3">
-            <!-- Populated dynamically via JS -->
-          </div>
+          <div id="expensesList" class="space-y-2.5 max-h-[460px] overflow-y-auto custom-scroll"></div>
         </div>
 
       </div>
     </div>
   </main>
 
-  <!-- Subtle Footer -->
-  <footer class="border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
-    SplitMate • 24/7 Real-Time Cloud Sync • Public View / Trusted Edit
-  </footer>
+  <!-- Trusted Login Modal (Google + Phone OTP) -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg">Trusted Editor Login</h3>
+        <button id="closeModalBtn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Sign in with an authorized Google account or phone number to unlock editing.</p>
 
-  <!-- ======================================================================= -->
-  <!-- FIREBASE SDK & APPLICATION LOGIC                                        -->
-  <!-- ======================================================================= -->
+      <!-- Google Sign-In -->
+      <button id="googleLoginBtn" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold text-sm flex items-center justify-center gap-2 transition">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4" alt="Google" />
+        Continue with Google
+      </button>
+
+      <div class="relative flex py-1 items-center">
+        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+        <span class="flex-shrink mx-3 text-[11px] uppercase text-slate-400">or phone OTP</span>
+        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+      </div>
+
+      <!-- Phone OTP Login -->
+      <div class="space-y-2.5">
+        <input id="phoneInput" type="tel" placeholder="+919506419238" value="+91"
+          class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
+        <button id="sendOtpBtn" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+          Send SMS OTP
+        </button>
+        <div id="otpVerifyBox" class="hidden space-y-2 pt-1">
+          <input id="otpCodeInput" type="text" placeholder="Enter 6-digit OTP"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
+          <button id="verifyOtpBtn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+            Verify & Login
+          </button>
+        </div>
+        <div id="recaptcha-container"></div>
+      </div>
+      <p id="loginError" class="text-xs text-rose-500 font-medium hidden"></p>
+    </div>
+  </div>
+
+  <!-- Firebase SDK & App Logic -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      RecaptchaVerifier,
-      signInWithPhoneNumber,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
+      RecaptchaVerifier, signInWithPhoneNumber
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore,
-      collection,
-      doc,
-      addDoc,
-      deleteDoc,
-      getDocs,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // =========================================================================
-    // 1. PASTE YOUR FIREBASE WEB CONFIG KEYS BELOW (FROM PROJECT OVERVIEW -> </>)
+    // 1. PASTE YOUR FIREBASE CONFIG KEYS BELOW
     // =========================================================================
     const firebaseConfig = {
-      apiKey: "AIzaSyDiIde13KgeFMMe2HNmr28-A9N6VLdOChM",
+      apiKey: "PASTE_YOUR_API_KEY",
       authDomain: "money-spliter-266b9.firebaseapp.com",
       projectId: "money-spliter-266b9",
       storageBucket: "money-spliter-266b9.firebasestorage.app",
-      messagingSenderId: "1073405122896",
-      appId: "1:1073405122896:web:9b8e5f5c9f42b2d749f455"
+      messagingSenderId: "PASTE_YOUR_SENDER_ID",
+      appId: "PASTE_YOUR_APP_ID"
     };
 
-    // =========================================================================
-    // 2. TRUSTED EDITORS WHITELIST (Add more friend emails/phones anytime)
-    // =========================================================================
-    const TRUSTED_EMAILS = [
-      "adityagond0408@gmail.com"
-    ];
+    // 2. TRUSTED EDITORS WHITELIST
+    const TRUSTED_EMAILS = ["adityagond0408@gmail.com"];
+    const TRUSTED_PHONES = ["+919506419238"];
 
-    const TRUSTED_PHONES = [
-      "+919506419238"
-    ];
+    // =========================================================================
+    // DARK MODE TOGGLE (FIXED)
+    // =========================================================================
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
 
-    // Initialize Firebase
+    function updateThemeIcon() {
+      const isDark = document.documentElement.classList.contains("dark");
+      themeIcon.className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+    }
+    updateThemeIcon();
+
+    themeToggle.addEventListener("click", () => {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("splitmate_theme", isDark ? "dark" : "light");
+      updateThemeIcon();
+    });
+
+    // =========================================================================
+    // INITIALIZE FIREBASE
+    // =========================================================================
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // Firestore Collections
-    const friendsCol = collection(db, "friends");
-    const expensesCol = collection(db, "expenses");
-
-    // Global State
-    let appState = {
-      friends: [],
-      expenses: []
-    };
-    let currentUser = null;
+    let friends = [];
+    let expenses = [];
     let isTrustedEditor = false;
     let confirmationResult = null;
-    let recaptchaVerifier = null;
 
-    // UI Palettes & Category Badges
-    const THEME_KEY = 'splitmate_theme_v2';
-    const AVATAR_PALETTES = [
-      { bg: 'bg-indigo-100 dark:bg-indigo-950', text: 'text-indigo-700 dark:text-indigo-300' },
-      { bg: 'bg-emerald-100 dark:bg-emerald-950', text: 'text-emerald-700 dark:text-emerald-300' },
-      { bg: 'bg-amber-100 dark:bg-amber-950', text: 'text-amber-700 dark:text-amber-300' },
-      { bg: 'bg-rose-100 dark:bg-rose-950', text: 'text-rose-700 dark:text-rose-300' },
-      { bg: 'bg-sky-100 dark:bg-sky-950', text: 'text-sky-700 dark:text-sky-300' },
-      { bg: 'bg-purple-100 dark:bg-purple-950', text: 'text-purple-700 dark:text-purple-300' },
-      { bg: 'bg-teal-100 dark:bg-teal-950', text: 'text-teal-700 dark:text-teal-300' },
-      { bg: 'bg-orange-100 dark:bg-orange-950', text: 'text-orange-700 dark:text-orange-300' }
-    ];
-
-    const CATEGORY_STYLES = {
-      'Food & Drinks': { emoji: '🍔', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 border-amber-200 dark:border-amber-800/50' },
-      'Travel': { emoji: '🚕', badge: 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300 border-sky-200 dark:border-sky-800/50' },
-      'Groceries': { emoji: '🛒', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50' },
-      'Entertainment': { emoji: '🎬', badge: 'bg-purple-100 text-purple-800 dark:bg-purple-950/70 dark:text-purple-300 border-purple-200 dark:border-purple-800/50' },
-      'Rent & Bills': { emoji: '🏠', badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/50' },
-      'Other': { emoji: '📦', badge: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700' }
-    };
+    const colors = ["bg-indigo-600", "bg-emerald-600", "bg-amber-600", "bg-rose-600", "bg-cyan-600", "bg-purple-600"];
+    const getColor = (name) => colors[name.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
 
     // =========================================================================
-    // AUTHENTICATION & ACCESS CONTROL
+    // AUTHENTICATION STATE & UI UNLOCK
     // =========================================================================
+    const authBtn = document.getElementById("authBtn");
+    const roleBadge = document.getElementById("roleBadge");
+    const loginModal = document.getElementById("loginModal");
+    const loginError = document.getElementById("loginError");
+
+    function updateEditorUI() {
+      document.querySelectorAll(".editor-only").forEach(el => {
+        el.classList.toggle("hidden", !isTrustedEditor);
+      });
+      document.getElementById("viewerNotice").classList.toggle("hidden", isTrustedEditor);
+
+      if (isTrustedEditor) {
+        roleBadge.innerHTML = `<i class="fa-solid fa-pen-to-square mr-1"></i> Trusted Editor`;
+        roleBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300";
+        authBtn.innerHTML = `<i class="fa-solid fa-right-from-bracket mr-1"></i> Logout`;
+        authBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-800 text-white shadow-sm transition";
+      } else {
+        roleBadge.innerHTML = `<i class="fa-solid fa-eye mr-1"></i> View Only`;
+        roleBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
+        authBtn.innerHTML = `<i class="fa-solid fa-lock mr-1"></i> Trusted Login`;
+        authBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition";
+      }
+      renderAll();
+    }
+
     onAuthStateChanged(auth, (user) => {
-      currentUser = user;
       if (user) {
-        const emailMatch = user.email && TRUSTED_EMAILS.map(e => e.toLowerCase()).includes(user.email.toLowerCase());
-        const phoneMatch = user.phoneNumber && TRUSTED_PHONES.includes(user.phoneNumber);
-        isTrustedEditor = Boolean(emailMatch || phoneMatch);
-
+        const emailOk = user.email && TRUSTED_EMAILS.includes(user.email.toLowerCase());
+        const phoneOk = user.phoneNumber && TRUSTED_PHONES.includes(user.phoneNumber);
+        isTrustedEditor = Boolean(emailOk || phoneOk);
         if (!isTrustedEditor) {
-          showToast("Access Denied: Your account is not whitelisted. Staying in View-Only mode.", "error");
-        } else {
-          showToast(`Welcome back, Trusted Editor (${user.email || user.phoneNumber})!`, "success");
+          alert(`Signed in as ${user.email || user.phoneNumber}, which is not in the trusted editors list. Staying in View-Only mode.`);
         }
       } else {
         isTrustedEditor = false;
       }
-      updateAccessUI();
-      renderAll();
+      updateEditorUI();
     });
 
-    function updateAccessUI() {
-      const roleBadge = document.getElementById('role-badge');
-      const authBtn = document.getElementById('auth-action-btn');
-      const resetBtn = document.getElementById('reset-all-btn');
-      const banner = document.getElementById('access-banner');
-      const bannerText = document.getElementById('access-banner-text');
-      const formLockPill = document.getElementById('form-lock-pill');
-
-      // Enable/Disable all editor controls
-      document.querySelectorAll('.editor-control').forEach(el => {
-        el.disabled = !isTrustedEditor;
-      });
-
-      if (isTrustedEditor) {
-        roleBadge.className = "hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800";
-        roleBadge.innerHTML = `<i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span>Trusted Editor</span>`;
-
-        authBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition active:scale-95";
-        authBtn.innerHTML = `<i data-lucide="log-out" class="w-4 h-4"></i><span>Sign Out</span>`;
-        authBtn.onclick = handleSignOut;
-
-        resetBtn.classList.remove('hidden');
-        resetBtn.classList.add('inline-flex');
-
-        banner.className = "bg-emerald-50/90 dark:bg-emerald-950/40 border-b border-emerald-100 dark:border-emerald-900/50 px-4 py-2 text-center text-xs text-emerald-800 dark:text-emerald-200";
-        bannerText.innerHTML = `Signed in as <strong>${escapeHTML(currentUser.email || currentUser.phoneNumber)}</strong> • Full editing enabled & syncing 24/7.`;
-
-        formLockPill.className = "inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300";
-        formLockPill.innerHTML = `<i data-lucide="unlock" class="w-3 h-3"></i> Unlocked`;
-      } else if (currentUser) {
-        // Logged in, but NOT in whitelist
-        roleBadge.className = "hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800";
-        roleBadge.innerHTML = `<i data-lucide="shield-alert" class="w-3.5 h-3.5"></i><span>Access Denied</span>`;
-
-        authBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 transition";
-        authBtn.innerHTML = `<i data-lucide="log-out" class="w-4 h-4"></i><span>Sign Out</span>`;
-        authBtn.onclick = handleSignOut;
-
-        resetBtn.classList.add('hidden');
-        resetBtn.classList.remove('inline-flex');
-
-        banner.className = "bg-rose-50 dark:bg-rose-950/50 border-b border-rose-200 dark:border-rose-900/50 px-4 py-2 text-center text-xs text-rose-800 dark:text-rose-200";
-        bannerText.innerHTML = `<strong>Access Denied (View-Only Mode):</strong> ${escapeHTML(currentUser.email || currentUser.phoneNumber)} is not in the trusted editors list.`;
-
-        formLockPill.className = "inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-300";
-        formLockPill.innerHTML = `<i data-lucide="lock" class="w-3 h-3"></i> Locked`;
+    authBtn.addEventListener("click", () => {
+      if (auth.currentUser) {
+        signOut(auth);
       } else {
-        // Public unauthenticated viewer
-        roleBadge.className = "hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700";
-        roleBadge.innerHTML = `<i data-lucide="eye" class="w-3.5 h-3.5 text-slate-500"></i><span>View Only</span>`;
-
-        authBtn.className = "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95";
-        authBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span>Trusted Login</span>`;
-        authBtn.onclick = openAuthModal;
-
-        resetBtn.classList.add('hidden');
-        resetBtn.classList.remove('inline-flex');
-
-        banner.className = "bg-indigo-50/90 dark:bg-indigo-950/40 border-b border-indigo-100 dark:border-indigo-900/50 px-4 py-2 text-center text-xs text-indigo-800 dark:text-indigo-200";
-        bannerText.innerHTML = `You are viewing live group expenses in <strong>Read-Only Mode</strong>. Trusted editors can sign in to add or edit entries.`;
-
-        formLockPill.className = "inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500";
-        formLockPill.innerHTML = `<i data-lucide="lock" class="w-3 h-3"></i> Locked`;
+        loginError.classList.add("hidden");
+        loginModal.classList.remove("hidden");
       }
+    });
 
-      lucide.createIcons();
-    }
+    document.getElementById("closeModalBtn").addEventListener("click", () => loginModal.classList.add("hidden"));
 
-    window.openAuthModal = function () {
-      const modal = document.getElementById('auth-modal');
-      document.getElementById('phone-step-2').classList.add('hidden');
-      document.getElementById('login-otp-input').value = '';
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
-    };
-
-    window.closeAuthModal = function () {
-      const modal = document.getElementById('auth-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    };
-
-    window.loginWithGoogle = async function () {
+    document.getElementById("googleLoginBtn").addEventListener("click", async () => {
       try {
         const provider = new GoogleAuthProvider();
         await signInWithPopup(auth, provider);
-        closeAuthModal();
+        loginModal.classList.add("hidden");
       } catch (err) {
-        console.error("Google Sign-In Error:", err);
-        showToast(err.message || "Google sign-in failed.", "error");
+        loginError.textContent = err.message;
+        loginError.classList.remove("hidden");
       }
-    };
+    });
 
-    window.sendPhoneOTP = async function () {
-      const phoneInput = document.getElementById('login-phone-input').value.trim();
-      const sendBtn = document.getElementById('send-otp-btn');
-
-      if (!phoneInput || !phoneInput.startsWith('+') || phoneInput.length < 10) {
-        showToast("Enter a valid phone number with country code (e.g., +919506419238).", "error");
-        return;
-      }
-
+    document.getElementById("sendOtpBtn").addEventListener("click", async () => {
       try {
-        sendBtn.disabled = true;
-        sendBtn.textContent = "Sending...";
-
-        if (!recaptchaVerifier) {
-          recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-            size: 'invisible'
-          });
+        const phone = document.getElementById("phoneInput").value.trim();
+        if (!window.recaptchaVerifier) {
+          window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
         }
-
-        confirmationResult = await signInWithPhoneNumber(auth, phoneInput, recaptchaVerifier);
-        document.getElementById('phone-step-2').classList.remove('hidden');
-        showToast("OTP sent via SMS!", "success");
+        confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+        document.getElementById("otpVerifyBox").classList.remove("hidden");
+        loginError.classList.add("hidden");
       } catch (err) {
-        console.error("Phone OTP Error:", err);
-        showToast(err.message || "Failed to send OTP. Ensure Phone Auth is enabled in Firebase.", "error");
-        if (recaptchaVerifier) {
-          recaptchaVerifier.clear();
-          recaptchaVerifier = null;
-        }
-      } finally {
-        sendBtn.disabled = false;
-        sendBtn.textContent = "Send OTP";
+        loginError.textContent = err.message;
+        loginError.classList.remove("hidden");
       }
-    };
+    });
 
-    window.verifyPhoneOTP = async function () {
-      const otpCode = document.getElementById('login-otp-input').value.trim();
-      const verifyBtn = document.getElementById('verify-otp-btn');
-
-      if (!confirmationResult) {
-        showToast("Please request an OTP first.", "error");
-        return;
-      }
-      if (otpCode.length !== 6) {
-        showToast("Enter the 6-digit OTP code.", "error");
-        return;
-      }
-
+    document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
       try {
-        verifyBtn.disabled = true;
-        verifyBtn.textContent = "Verifying...";
-        await confirmationResult.confirm(otpCode);
-        closeAuthModal();
+        const code = document.getElementById("otpCodeInput").value.trim();
+        await confirmationResult.confirm(code);
+        loginModal.classList.add("hidden");
       } catch (err) {
-        console.error("OTP Verification Error:", err);
-        showToast("Invalid OTP code. Please try again.", "error");
-      } finally {
-        verifyBtn.disabled = false;
-        verifyBtn.textContent = "Verify";
+        loginError.textContent = "Invalid OTP code. Please try again.";
+        loginError.classList.remove("hidden");
       }
-    };
-
-    async function handleSignOut() {
-      try {
-        await signOut(auth);
-        showToast("Signed out. Switched to View-Only mode.", "info");
-      } catch (err) {
-        showToast("Error signing out.", "error");
-      }
-    }
+    });
 
     // =========================================================================
-    // REAL-TIME FIRESTORE LISTENERS (24/7 LIVE SYNC)
+    // REAL-TIME FIRESTORE LISTENERS (FRIENDS & EXPENSES)
     // =========================================================================
-    function startRealtimeListeners() {
-      const syncBadge = document.getElementById('sync-status-badge');
+    const syncStatus = document.getElementById("syncStatus");
 
-      onSnapshot(
-        friendsCol,
-        (snapshot) => {
-          const list = [];
-          snapshot.forEach((docSnap) => {
-            list.push({ id: docSnap.id, ...docSnap.data() });
-          });
-          // Sort consistently by creation timestamp
-          list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-          appState.friends = list;
+    onSnapshot(query(collection(db, "friends"), orderBy("createdAt", "asc")), (snapshot) => {
+      friends = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      syncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Live 24/7 Sync`;
+      renderAll();
+    }, (err) => {
+      syncStatus.innerHTML = `<span class="text-rose-500">Sync Error: Check Firebase Config</span>`;
+      console.error("Friends listener error:", err);
+    });
 
-          syncBadge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300";
-          syncBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Live Sync`;
-          renderAll();
-        },
-        (error) => {
-          console.error("Friends Sync Error:", error);
-          syncBadge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300";
-          syncBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Config Needed`;
-        }
-      );
-
-      onSnapshot(
-        expensesCol,
-        (snapshot) => {
-          const list = [];
-          snapshot.forEach((docSnap) => {
-            list.push({ id: docSnap.id, ...docSnap.data() });
-          });
-          // Sort newest first in memory
-          list.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
-          appState.expenses = list;
-          renderAll();
-        },
-        (error) => {
-          console.error("Expenses Sync Error:", error);
-        }
-      );
-    }
+    onSnapshot(query(collection(db, "expenses"), orderBy("createdAt", "desc")), (snapshot) => {
+      expenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAll();
+    }, (err) => console.error("Expenses listener error:", err));
 
     // =========================================================================
-    // CRUD ACTIONS (PROTECTED BY TRUSTED EDITOR CHECK + FIRESTORE RULES)
+    // ADD / DELETE FRIENDS & EXPENSES
     // =========================================================================
-    document.getElementById('add-friend-form').addEventListener('submit', async (e) => {
+    document.getElementById("addFriendForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!isTrustedEditor) {
-        showToast("Only trusted editors can add friends.", "error");
-        return;
-      }
-
-      const input = document.getElementById('friend-name-input');
+      if (!isTrustedEditor) return;
+      const input = document.getElementById("friendNameInput");
       const name = input.value.trim();
       if (!name) return;
-
-      const exists = appState.friends.some(f => f.name.toLowerCase() === name.toLowerCase());
-      if (exists) {
-        showToast(`"${name}" is already in the group!`, "error");
+      if (friends.some(f => f.name.toLowerCase() === name.toLowerCase())) {
+        alert("Friend already exists in the group!");
         return;
       }
-
-      try {
-        const nextColorIdx = appState.friends.length % AVATAR_PALETTES.length;
-        await addDoc(friendsCol, {
-          name,
-          colorIdx: nextColorIdx,
-          createdAt: Date.now()
-        });
-        input.value = '';
-        showToast(`Added ${name} to the group`, "success");
-      } catch (err) {
-        console.error("Add Friend Error:", err);
-        showToast("Permission denied by Firestore rules.", "error");
-      }
+      input.value = "";
+      await addDoc(collection(db, "friends"), { name, createdAt: serverTimestamp() });
     });
 
-    document.getElementById('add-expense-form').addEventListener('submit', async (e) => {
+    window.removeFriend = async (id, name) => {
+      if (!isTrustedEditor) return;
+      if (!confirm(`Remove ${name} from the group?`)) return;
+      await deleteDoc(doc(db, "friends", id));
+    };
+
+    document.getElementById("expenseForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!isTrustedEditor) {
-        showToast("Only trusted editors can log expenses.", "error");
+      if (!isTrustedEditor) return;
+      const item = document.getElementById("itemInput").value.trim();
+      const amount = parseFloat(document.getElementById("amountInput").value);
+      const category = document.getElementById("categoryInput").value;
+      const paidBy = document.getElementById("paidBySelect").value;
+      const splitBetween = Array.from(document.querySelectorAll(".participant-cb:checked")).map(cb => cb.value);
+
+      if (!item || isNaN(amount) || amount <= 0 || !paidBy || splitBetween.length === 0) {
+        alert("Please fill all fields and select at least one friend to split with.");
         return;
       }
 
-      if (appState.friends.length === 0) {
-        showToast("Add at least one friend first!", "error");
-        return;
-      }
+      document.getElementById("itemInput").value = "";
+      document.getElementById("amountInput").value = "";
+      updateSplitPreview();
 
-      const item = document.getElementById('expense-item').value.trim();
-      const amount = parseFloat(document.getElementById('expense-amount').value);
-      const category = document.getElementById('expense-category').value;
-      const payerId = document.getElementById('expense-payer').value;
-
-      const checkedBoxes = document.querySelectorAll('input[name="split-participant"]:checked');
-      const participantIds = Array.from(checkedBoxes).map(cb => cb.value);
-
-      if (!item || isNaN(amount) || amount <= 0 || !payerId || participantIds.length === 0) {
-        showToast("Please fill all fields and select at least one person to split.", "error");
-        return;
-      }
-
-      try {
-        await addDoc(expensesCol, {
-          item,
-          category,
-          amount: Math.round(amount * 100) / 100,
-          payerId,
-          participantIds,
-          timestamp: new Date().toISOString(),
-          addedBy: currentUser.email || currentUser.phoneNumber || "Trusted Editor"
-        });
-
-        document.getElementById('expense-item').value = '';
-        document.getElementById('expense-amount').value = '';
-        updateSplitPreview();
-        showToast(`Added "${item}" (${formatCurrency(amount)})`, "success");
-      } catch (err) {
-        console.error("Add Expense Error:", err);
-        showToast("Failed to save expense. Check Firestore rules.", "error");
-      }
+      await addDoc(collection(db, "expenses"), {
+        item,
+        amount,
+        category,
+        paidBy,
+        splitBetween,
+        dateStr: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+        createdAt: serverTimestamp()
+      });
     });
 
-    window.removeFriend = async function (friendId) {
+    window.deleteExpense = async (id) => {
       if (!isTrustedEditor) return;
-      const friend = appState.friends.find(f => f.id === friendId);
-      if (!friend) return;
-
-      const isUsed = appState.expenses.some(
-        exp => exp.payerId === friendId || (exp.participantIds && exp.participantIds.includes(friendId))
-      );
-
-      if (isUsed) {
-        showToast(`Cannot remove ${friend.name} while they have active expenses.`, "error");
-        return;
-      }
-
-      try {
-        await deleteDoc(doc(db, "friends", friendId));
-        showToast(`Removed ${friend.name}`, "info");
-      } catch (err) {
-        showToast("Failed to remove friend.", "error");
-      }
-    };
-
-    window.deleteExpense = async function (expenseId) {
-      if (!isTrustedEditor) return;
-      const exp = appState.expenses.find(e => e.id === expenseId);
-      if (!exp) return;
-
-      try {
-        await deleteDoc(doc(db, "expenses", expenseId));
-        showToast(`Deleted "${exp.item}"`, "info");
-      } catch (err) {
-        showToast("Failed to delete expense.", "error");
-      }
-    };
-
-    window.confirmResetAll = function () {
-      if (!isTrustedEditor) return;
-      openConfirmModal(
-        'Reset All Cloud Data?',
-        'This will permanently delete all friends and expense history from the live cloud database for everyone. This cannot be undone.',
-        async () => {
-          try {
-            const expSnap = await getDocs(expensesCol);
-            const friendSnap = await getDocs(friendsCol);
-            const deletions = [];
-            expSnap.forEach(d => deletions.push(deleteDoc(d.ref)));
-            friendSnap.forEach(d => deletions.push(deleteDoc(d.ref)));
-            await Promise.all(deletions);
-            showToast('All cloud data has been reset.', 'info');
-          } catch (err) {
-            showToast('Failed to reset data.', 'error');
-          }
-        }
-      );
+      if (!confirm("Delete this expense entry?")) return;
+      await deleteDoc(doc(db, "expenses", id));
     };
 
     // =========================================================================
-    // SPLIT CONTROLS & CALCULATIONS
+    // LIVE SPLIT PREVIEW & TOGGLE ALL
     // =========================================================================
-    document.getElementById('expense-amount').addEventListener('input', updateSplitPreview);
+    function updateSplitPreview() {
+      const amt = parseFloat(document.getElementById("amountInput").value) || 0;
+      const count = document.querySelectorAll(".participant-cb:checked").length;
+      const perPerson = count > 0 ? (amt / count).toFixed(2) : "0.00";
+      document.getElementById("splitPreview").textContent = `₹${perPerson} / person (${count} selected)`;
+    }
 
-    window.toggleAllParticipants = function () {
-      if (!isTrustedEditor) return;
-      const checkboxes = document.querySelectorAll('input[name="split-participant"]');
-      if (checkboxes.length === 0) return;
-
-      const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-      checkboxes.forEach(cb => { cb.checked = !allChecked; });
-      updateSelectAllButtonLabel();
+    document.getElementById("amountInput").addEventListener("input", updateSplitPreview);
+    document.getElementById("toggleAllBtn").addEventListener("click", () => {
+      const cbs = document.querySelectorAll(".participant-cb");
+      const allChecked = Array.from(cbs).every(cb => cb.checked);
+      cbs.forEach(cb => cb.checked = !allChecked);
       updateSplitPreview();
-    };
+    });
 
-    window.updateSelectAllButtonLabel = function () {
-      const checkboxes = document.querySelectorAll('input[name="split-participant"]');
-      const btn = document.getElementById('toggle-select-all');
-      if (!btn || checkboxes.length === 0) return;
-      const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-      btn.textContent = allChecked ? 'Deselect All' : 'Select All';
-    };
+    // =========================================================================
+    // RENDER DASHBOARD (FRIENDS, BALANCES, SETTLEMENTS, LOG)
+    // =========================================================================
+    function renderAll() {
+      // 1. Friends List & Dropdowns
+      const friendsList = document.getElementById("friendsList");
+      const paidBySelect = document.getElementById("paidBySelect");
+      const splitParticipants = document.getElementById("splitParticipants");
 
-    window.updateSplitPreview = function () {
-      const amount = parseFloat(document.getElementById('expense-amount').value);
-      const checkedCount = document.querySelectorAll('input[name="split-participant"]:checked').length;
-      const previewEl = document.getElementById('split-preview-text');
+      document.getElementById("friendCount").textContent = friends.length;
 
-      if (checkedCount === 0) {
-        previewEl.textContent = 'Select at least 1 friend to split this expense';
-        previewEl.className = 'text-xs text-rose-500 mt-2 font-medium';
-        return;
-      }
-
-      previewEl.className = 'text-xs text-slate-500 dark:text-slate-400 mt-2';
-      if (!isNaN(amount) && amount > 0) {
-        const perPerson = amount / checkedCount;
-        previewEl.innerHTML = `Splitting equally among <strong class="text-slate-700 dark:text-slate-200">${checkedCount}</strong> ${checkedCount === 1 ? 'person' : 'people'} (<strong class="text-indigo-600 dark:text-indigo-400">${formatCurrency(perPerson)}</strong> each)`;
+      if (friends.length === 0) {
+        friendsList.innerHTML = `<p class="text-xs text-slate-400">No friends added yet. ${isTrustedEditor ? "Type a name above and click Add!" : "Waiting for editor to add friends."}</p>`;
+        paidBySelect.innerHTML = `<option value="">-- Add friends first --</option>`;
+        splitParticipants.innerHTML = `<p class="text-xs text-slate-400 col-span-2">Add friends above first.</p>`;
       } else {
-        previewEl.textContent = `Selected ${checkedCount} ${checkedCount === 1 ? 'person' : 'people'} for equal split`;
-      }
-    };
+        friendsList.innerHTML = friends.map(f => `
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+            <span class="w-5 h-5 rounded-full ${getColor(f.name)} text-white text-[10px] flex items-center justify-center font-bold">
+              ${f.name.charAt(0).toUpperCase()}
+            </span>
+            ${f.name}
+            ${isTrustedEditor ? `<button onclick="removeFriend('${f.id}', '${f.name.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-rose-500 ml-0.5"><i class="fa-solid fa-xmark"></i></button>` : ""}
+          </span>
+        `).join("");
 
-    function calculateFinancials() {
-      const stats = {};
-      appState.friends.forEach(f => {
-        stats[f.id] = { friend: f, paid: 0, share: 0, net: 0 };
-      });
+        const prevPayer = paidBySelect.value;
+        paidBySelect.innerHTML = friends.map(f => `<option value="${f.name}">${f.name}</option>`).join("");
+        if (friends.some(f => f.name === prevPayer)) paidBySelect.value = prevPayer;
+
+        splitParticipants.innerHTML = friends.map(f => `
+          <label class="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+            <input type="checkbox" value="${f.name}" checked class="participant-cb rounded text-indigo-600 focus:ring-indigo-500" />
+            <span class="truncate">${f.name}</span>
+          </label>
+        `).join("");
+
+        document.querySelectorAll(".participant-cb").forEach(cb => cb.addEventListener("change", updateSplitPreview));
+        updateSplitPreview();
+      }
+
+      // 2. Calculate Balances
+      const balances = {};
+      friends.forEach(f => balances[f.name] = 0);
 
       let totalSpend = 0;
-      const categoryTotals = {};
-
-      appState.expenses.forEach(exp => {
+      expenses.forEach(exp => {
         const amt = Number(exp.amount) || 0;
         totalSpend += amt;
-        categoryTotals[exp.category] = (categoryTotals[exp.category] || 0) + amt;
+        if (balances[exp.paidBy] === undefined) balances[exp.paidBy] = 0;
+        balances[exp.paidBy] += amt;
 
-        if (stats[exp.payerId]) {
-          stats[exp.payerId].paid += amt;
-        }
-
-        const validParticipants = (exp.participantIds || []).filter(id => stats[id]);
-        if (validParticipants.length > 0) {
-          const splitShare = amt / validParticipants.length;
-          validParticipants.forEach(pid => {
-            stats[pid].share += splitShare;
+        const parts = exp.splitBetween || [];
+        if (parts.length > 0) {
+          const share = amt / parts.length;
+          parts.forEach(p => {
+            if (balances[p] === undefined) balances[p] = 0;
+            balances[p] -= share;
           });
         }
       });
 
-      Object.values(stats).forEach(s => {
-        s.net = Math.round((s.paid - s.share) * 100) / 100;
-      });
+      document.getElementById("totalSpend").textContent = `₹${totalSpend.toFixed(2)}`;
+      document.getElementById("expenseCount").textContent = expenses.length;
 
+      // Render Individual Balances
+      const balancesList = document.getElementById("balancesList");
+      const names = Object.keys(balances);
+      if (names.length === 0) {
+        balancesList.innerHTML = `<p class="text-xs text-slate-400">No balances yet.</p>`;
+      } else {
+        balancesList.innerHTML = names.map(name => {
+          const val = balances[name];
+          const isPos = val > 0.01;
+          const isNeg = val < -0.01;
+          const badge = isPos
+            ? `<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">+₹${val.toFixed(2)}</span>`
+            : isNeg
+              ? `<span class="text-xs font-bold text-rose-600 dark:text-rose-400">-₹${Math.abs(val).toFixed(2)}</span>`
+              : `<span class="text-xs font-medium text-slate-400">Settled</span>`;
+          return `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <span class="text-sm font-semibold">${name}</span>
+              ${badge}
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 3. Optimal Debt Simplification (Who Pays Whom)
       const debtors = [];
       const creditors = [];
-
-      Object.values(stats).forEach(s => {
-        if (s.net < -0.01) debtors.push({ friend: s.friend, amount: Math.abs(s.net) });
-        else if (s.net > 0.01) creditors.push({ friend: s.friend, amount: s.net });
+      Object.entries(balances).forEach(([name, bal]) => {
+        if (bal < -0.01) debtors.push({ name, amount: -bal });
+        else if (bal > 0.01) creditors.push({ name, amount: bal });
       });
-
-      debtors.sort((a, b) => b.amount - a.amount);
-      creditors.sort((a, b) => b.amount - a.amount);
 
       const settlements = [];
       let i = 0, j = 0;
-
       while (i < debtors.length && j < creditors.length) {
-        const debtor = debtors[i];
-        const creditor = creditors[j];
-        const settleAmount = Math.min(debtor.amount, creditor.amount);
-        const roundedSettle = Math.round(settleAmount * 100) / 100;
-
-        if (roundedSettle > 0) {
-          settlements.push({ from: debtor.friend, to: creditor.friend, amount: roundedSettle });
-        }
-
-        debtor.amount = Math.round((debtor.amount - settleAmount) * 100) / 100;
-        creditor.amount = Math.round((creditor.amount - settleAmount) * 100) / 100;
-
-        if (debtor.amount <= 0.01) i++;
-        if (creditor.amount <= 0.01) j++;
+        const pay = Math.min(debtors[i].amount, creditors[j].amount);
+        settlements.push({ from: debtors[i].name, to: creditors[j].name, amount: pay });
+        debtors[i].amount -= pay;
+        creditors[j].amount -= pay;
+        if (debtors[i].amount < 0.01) i++;
+        if (creditors[j].amount < 0.01) j++;
       }
 
-      let topCategory = '—';
-      let maxCatVal = 0;
-      Object.entries(categoryTotals).forEach(([cat, val]) => {
-        if (val > maxCatVal) {
-          maxCatVal = val;
-          topCategory = cat;
-        }
-      });
-
-      return { totalSpend, stats: Object.values(stats), settlements, topCategory };
-    }
-
-    // =========================================================================
-    // RENDERING UI
-    // =========================================================================
-    window.renderAll = function () {
-      const financials = calculateFinancials();
-      renderKPIs(financials);
-      renderFriendsList();
-      renderExpenseFormControls();
-      renderBalances(financials.stats);
-      renderSettlements(financials.settlements);
-      renderExpenseHistory();
-      lucide.createIcons();
-    };
-
-    function renderKPIs({ totalSpend, settlements, topCategory }) {
-      const friendCount = appState.friends.length;
-      const expenseCount = appState.expenses.length;
-      const avgShare = friendCount > 0 ? totalSpend / friendCount : 0;
-
-      document.getElementById('kpi-total-spend').textContent = formatCurrency(totalSpend);
-      document.getElementById('kpi-expense-count').textContent = `Across ${expenseCount} ${expenseCount === 1 ? 'expense' : 'expenses'}`;
-
-      document.getElementById('kpi-avg-share').textContent = formatCurrency(avgShare);
-      document.getElementById('kpi-friend-count').textContent = `${friendCount} ${friendCount === 1 ? 'friend' : 'friends'} in group`;
-
-      const settleEl = document.getElementById('kpi-settlement-count');
+      const settlementsList = document.getElementById("settlementsList");
       if (settlements.length === 0) {
-        settleEl.textContent = 'All Settled';
-        settleEl.className = 'text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1';
+        settlementsList.innerHTML = `<p class="text-xs text-slate-400">Everyone is squared up!</p>`;
       } else {
-        settleEl.textContent = `${settlements.length} ${settlements.length === 1 ? 'Transfer' : 'Transfers'}`;
-        settleEl.className = 'text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-1';
+        settlementsList.innerHTML = settlements.map(s => `
+          <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/60 flex items-center justify-between text-xs">
+            <span><strong class="text-rose-600 dark:text-rose-400">${s.from}</strong> <i class="fa-solid fa-arrow-right mx-1 text-slate-400"></i> <strong class="text-emerald-600 dark:text-emerald-400">${s.to}</strong></span>
+            <span class="font-extrabold text-sm">₹${s.amount.toFixed(2)}</span>
+          </div>
+        `).join("");
       }
 
-      document.getElementById('kpi-top-category').textContent = `Top category: ${topCategory}`;
-    }
-
-    function renderFriendsList() {
-      const container = document.getElementById('friends-list');
-      const badge = document.getElementById('friends-badge');
-      badge.textContent = `${appState.friends.length} ${appState.friends.length === 1 ? 'Member' : 'Members'}`;
-
-      if (appState.friends.length === 0) {
-        container.innerHTML = `
-          <div class="w-full py-4 text-center text-xs text-slate-400 dark:text-slate-500 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
-            No friends in group yet.
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = appState.friends.map((friend, idx) => {
-        const palette = AVATAR_PALETTES[(friend.colorIdx ?? idx) % AVATAR_PALETTES.length];
-        const initials = getInitials(friend.name);
-        const removeBtn = isTrustedEditor
-          ? `<button type="button" onclick="removeFriend('${friend.id}')" class="ml-0.5 text-slate-400 hover:text-rose-500 transition rounded-full p-0.5" title="Remove ${escapeHTML(friend.name)}">
-               <i data-lucide="x" class="w-3.5 h-3.5"></i>
-             </button>`
-          : '';
-
-        return `
-          <div class="inline-flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-sm font-medium text-slate-800 dark:text-slate-200">
-            <span class="w-6 h-6 rounded-full ${palette.bg} ${palette.text} text-xs font-bold flex items-center justify-center">
-              ${initials}
-            </span>
-            <span>${escapeHTML(friend.name)}</span>
-            ${removeBtn}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderExpenseFormControls() {
-      const payerSelect = document.getElementById('expense-payer');
-      const participantsContainer = document.getElementById('split-participants-container');
-
-      const previousPayer = payerSelect.value;
-      const previouslyChecked = new Set(
-        Array.from(document.querySelectorAll('input[name="split-participant"]:checked')).map(cb => cb.value)
-      );
-      const hadCheckboxes = document.querySelectorAll('input[name="split-participant"]').length > 0;
-
-      if (appState.friends.length === 0) {
-        payerSelect.innerHTML = `<option value="">No friends added yet...</option>`;
-        participantsContainer.innerHTML = `
-          <div class="col-span-2 py-3 text-center text-xs text-slate-400 bg-slate-50 dark:bg-slate-800/50 rounded-xl">
-            Add friends above to enable splitting
-          </div>
-        `;
-        updateSplitPreview();
-        return;
-      }
-
-      payerSelect.innerHTML = appState.friends.map(f =>
-        `<option value="${f.id}">${escapeHTML(f.name)}</option>`
-      ).join('');
-
-      if (appState.friends.some(f => f.id === previousPayer)) {
-        payerSelect.value = previousPayer;
-      }
-
-      participantsContainer.innerHTML = appState.friends.map((friend, idx) => {
-        const palette = AVATAR_PALETTES[(friend.colorIdx ?? idx) % AVATAR_PALETTES.length];
-        const isChecked = !hadCheckboxes || previouslyChecked.has(friend.id);
-        return `
-          <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/50 ${isTrustedEditor ? 'hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer' : 'opacity-60 cursor-not-allowed'} transition select-none">
-            <input
-              type="checkbox"
-              name="split-participant"
-              value="${friend.id}"
-              ${isChecked ? 'checked' : ''}
-              ${!isTrustedEditor ? 'disabled' : ''}
-              onchange="updateSelectAllButtonLabel(); updateSplitPreview();"
-              class="editor-control w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-600"
-            />
-            <span class="w-5 h-5 rounded-full ${palette.bg} ${palette.text} text-[10px] font-bold flex items-center justify-center shrink-0">
-              ${getInitials(friend.name)}
-            </span>
-            <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-              ${escapeHTML(friend.name)}
-            </span>
-          </label>
-        `;
-      }).join('');
-
-      updateSelectAllButtonLabel();
-      updateSplitPreview();
-    }
-
-    function renderBalances(statsList) {
-      const container = document.getElementById('balances-list');
-
-      if (statsList.length === 0) {
-        container.innerHTML = `
-          <div class="h-full flex flex-col items-center justify-center text-center py-8 text-slate-400">
-            <i data-lucide="users" class="w-8 h-8 mb-2 opacity-40"></i>
-            <p class="text-xs">Add friends to track individual balances</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = statsList.map(({ friend, paid, share, net }, idx) => {
-        const palette = AVATAR_PALETTES[(friend.colorIdx ?? idx) % AVATAR_PALETTES.length];
-        let badgeHtml = '';
-        let amountColor = 'text-slate-600 dark:text-slate-400';
-
-        if (net > 0.01) {
-          badgeHtml = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300">Gets back</span>`;
-          amountColor = 'text-emerald-600 dark:text-emerald-400';
-        } else if (net < -0.01) {
-          badgeHtml = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300">Owes</span>`;
-          amountColor = 'text-rose-600 dark:text-rose-400';
-        } else {
-          badgeHtml = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Settled</span>`;
-        }
-
-        return `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-9 h-9 rounded-full ${palette.bg} ${palette.text} font-bold text-xs flex items-center justify-center shrink-0">
-                ${getInitials(friend.name)}
-              </div>
-              <div class="min-w-0">
-                <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHTML(friend.name)}</p>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                  Paid ${formatCurrency(paid)} • Share ${formatCurrency(share)}
-                </p>
-              </div>
-            </div>
-
-            <div class="text-right shrink-0">
-              <p class="text-sm font-extrabold ${amountColor}">
-                ${net > 0.01 ? '+' : ''}${formatCurrency(net)}
-              </p>
-              <div class="mt-0.5">${badgeHtml}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderSettlements(settlements) {
-      const container = document.getElementById('settlements-list');
-
-      if (settlements.length === 0) {
-        container.innerHTML = `
-          <div class="h-full flex flex-col items-center justify-center text-center py-8 px-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-dashed border-emerald-200 dark:border-emerald-900/50">
-            <div class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-2">
-              <i data-lucide="check" class="w-5 h-5"></i>
-            </div>
-            <p class="text-sm font-bold text-emerald-800 dark:text-emerald-300">Everyone is squared up!</p>
-            <p class="text-xs text-emerald-600/80 dark:text-emerald-400/70 mt-0.5">No pending payments required.</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = settlements.map(({ from, to, amount }) => {
-        const fromPalette = AVATAR_PALETTES[(from.colorIdx ?? 0) % AVATAR_PALETTES.length];
-        const toPalette = AVATAR_PALETTES[(to.colorIdx ?? 1) % AVATAR_PALETTES.length];
-
-        return `
-          <div class="p-3.5 rounded-xl bg-gradient-to-r from-slate-50 to-indigo-50/40 dark:from-slate-800/60 dark:to-indigo-950/30 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0 flex-1">
-              <span class="w-7 h-7 rounded-full ${fromPalette.bg} ${fromPalette.text} text-[11px] font-bold flex items-center justify-center shrink-0">
-                ${getInitials(from.name)}
-              </span>
-              <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 truncate">
-                ${escapeHTML(from.name)}
-              </span>
-              <span class="text-[11px] font-medium text-slate-400 shrink-0">pays</span>
-              <span class="w-7 h-7 rounded-full ${toPalette.bg} ${toPalette.text} text-[11px] font-bold flex items-center justify-center shrink-0">
-                ${getInitials(to.name)}
-              </span>
-              <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 truncate">
-                ${escapeHTML(to.name)}
-              </span>
-            </div>
-
-            <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs sm:text-sm font-extrabold shrink-0 shadow-sm">
-              ${formatCurrency(amount)}
-            </span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderExpenseHistory() {
-      const container = document.getElementById('expense-history-list');
-      const selectedCategory = document.getElementById('history-category-filter').value;
-      const searchQuery = document.getElementById('history-search-input').value.trim().toLowerCase();
-
-      const filtered = appState.expenses.filter(exp => {
-        const matchesCat = selectedCategory === 'ALL' || exp.category === selectedCategory;
-        const matchesSearch = !searchQuery || (exp.item && exp.item.toLowerCase().includes(searchQuery));
-        return matchesCat && matchesSearch;
-      });
+      // 4. Expense History
+      const filterCat = document.getElementById("filterCategory").value;
+      const filtered = filterCat === "ALL" ? expenses : expenses.filter(e => e.category === filterCat);
+      const expensesList = document.getElementById("expensesList");
 
       if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="py-12 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
-            <i data-lucide="receipt" class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-700 mb-2"></i>
-            <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">No expenses found</p>
-            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">
-              ${selectedCategory === 'ALL' && !searchQuery ? 'No expenses have been logged yet.' : 'No matching expenses found for your filter.'}
-            </p>
-          </div>
-        `;
-        return;
-      }
-
-      const friendMap = {};
-      appState.friends.forEach(f => { friendMap[f.id] = f; });
-
-      container.innerHTML = filtered.map(exp => {
-        const payer = friendMap[exp.payerId] || { name: 'Unknown' };
-        const catStyle = CATEGORY_STYLES[exp.category] || CATEGORY_STYLES['Other'];
-        const participants = (exp.participantIds || [])
-          .map(pid => friendMap[pid]?.name)
-          .filter(Boolean);
-        const perHead = participants.length > 0 ? exp.amount / participants.length : exp.amount;
-        const dateStr = formatDate(exp.timestamp);
-
-        const deleteBtnHtml = isTrustedEditor
-          ? `<button type="button" onclick="deleteExpense('${exp.id}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition" title="Delete expense">
-               <i data-lucide="trash-2" class="w-4 h-4"></i>
-             </button>`
-          : '';
-
-        return `
-          <div class="group p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 border border-slate-200/70 dark:border-slate-800 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1.5 min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${catStyle.badge}">
-                  <span>${catStyle.emoji}</span>
-                  <span>${escapeHTML(exp.category)}</span>
-                </span>
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate">
-                  ${escapeHTML(exp.item)}
-                </h3>
-                <span class="text-[11px] text-slate-400">• ${dateStr}</span>
+        expensesList.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No expenses recorded yet.</p>`;
+      } else {
+        expensesList.innerHTML = filtered.map(exp => `
+          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm truncate">${exp.item}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-semibold">${exp.category}</span>
               </div>
-
-              <p class="text-xs text-slate-600 dark:text-slate-400">
-                Paid by <strong class="text-slate-800 dark:text-slate-200">${escapeHTML(payer.name)}</strong>
-                • Split between <strong class="text-slate-800 dark:text-slate-200">${participants.length === appState.friends.length && appState.friends.length > 1 ? 'Everyone (' + participants.length + ')' : participants.map(escapeHTML).join(', ')}</strong>
-                <span class="text-slate-400">(${formatCurrency(perHead)}/each)</span>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Paid by <strong class="text-slate-700 dark:text-slate-200">${exp.paidBy}</strong> • Split with ${(exp.splitBetween || []).join(", ")} • ${exp.dateStr || ""}
               </p>
             </div>
-
-            <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/60 dark:border-slate-700/60 shrink-0">
-              <span class="text-base font-extrabold text-slate-900 dark:text-white">
-                ${formatCurrency(exp.amount)}
-              </span>
-              ${deleteBtnHtml}
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="font-extrabold text-base text-slate-900 dark:text-white">₹${Number(exp.amount).toFixed(2)}</span>
+              ${isTrustedEditor ? `<button onclick="deleteExpense('${exp.id}')" title="Delete" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button>` : ""}
             </div>
           </div>
-        `;
-      }).join('');
+        `).join("");
+      }
     }
+
+    document.getElementById("filterCategory").addEventListener("change", renderAll);
 
     // =========================================================================
-    // EXPORT SUMMARY & THEME / MODAL UTILITIES
+    // WHATSAPP SUMMARY EXPORT
     // =========================================================================
-    window.copySummaryToClipboard = function () {
-      const { totalSpend, stats, settlements } = calculateFinancials();
-
-      if (appState.expenses.length === 0) {
-        showToast('Add some expenses before exporting a summary!', 'error');
-        return;
-      }
-
-      const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-      let text = `*SplitMate Expense Summary (${today})*\n`;
-      text += `━━━━━━━━━━━━━━━━━━━━\n`;
-      text += `*Total Group Spend:* ${formatCurrency(totalSpend)}\n\n`;
-
-      text += `*Itemized Expenses:*\n`;
-      appState.expenses.forEach((exp, idx) => {
-        const payer = appState.friends.find(f => f.id === exp.payerId)?.name || 'Unknown';
-        text += `${idx + 1}. ${exp.item} (${exp.category}) — ${formatCurrency(exp.amount)} (Paid by ${payer})\n`;
-      });
-
-      text += `\n*Net Balances:*\n`;
-      stats.forEach(s => {
-        const sign = s.net > 0 ? '+' : '';
-        text += `• ${s.friend.name}: ${sign}${formatCurrency(s.net)}\n`;
-      });
-
-      text += `\n*Settle Up Plan:*\n`;
-      if (settlements.length === 0) {
-        text += `Everyone is settled up!\n`;
-      } else {
-        settlements.forEach(st => {
-          text += `• ${st.from.name} pays ${st.to.name} ${formatCurrency(st.amount)}\n`;
-        });
-      }
-
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('Summary copied! Ready to paste in WhatsApp.', 'success');
-      } catch (err) {
-        showToast('Failed to copy summary.', 'error');
-      }
-      document.body.removeChild(textarea);
-    };
-
-    window.toggleTheme = function () {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-      lucide.createIcons();
-    };
-
-    function initTheme() {
-      const savedTheme = localStorage.getItem(THEME_KEY);
-      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
-
-    function openConfirmModal(title, message, onConfirm) {
-      const modal = document.getElementById('confirm-modal');
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-message').textContent = message;
-
-      const confirmBtn = document.getElementById('modal-confirm-btn');
-      const cancelBtn = document.getElementById('modal-cancel-btn');
-
-      const close = () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      };
-
-      confirmBtn.onclick = () => { close(); onConfirm(); };
-      cancelBtn.onclick = close;
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      lucide.createIcons();
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-
-      const styles = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        info: 'bg-slate-800 dark:bg-slate-700 text-white'
-      };
-      const icons = { success: 'check-circle', error: 'alert-circle', info: 'info' };
-
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
-      toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${escapeHTML(message)}</span>`;
-
-      container.appendChild(toast);
-      lucide.createIcons();
-
-      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
-      setTimeout(() => {
-        toast.classList.add('translate-y-2', 'opacity-0');
-        setTimeout(() => toast.remove(), 300);
-      }, 3500);
-    }
-
-    function formatCurrency(val) {
-      const num = Number(val) || 0;
-      const absStr = Math.abs(num).toLocaleString('en-IN', {
-        minimumFractionDigits: num % 1 === 0 ? 0 : 2,
-        maximumFractionDigits: 2
-      });
-      return `${num < -0.005 ? '-' : ''}₹${absStr}`;
-    }
-
-    function getInitials(name) {
-      return String(name || '?').split(/\s+/).map(p => p[0]).join('').toUpperCase().slice(0, 2);
-    }
-
-    function formatDate(isoString) {
-      try {
-        return new Date(isoString).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-      } catch {
-        return 'Today';
-      }
-    }
-
-    function escapeHTML(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    // Boot Application
-    initTheme();
-    updateAccessUI();
-    renderAll();
-    startRealtimeListeners();
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      let text = `*SplitMate Expense Summary*\nTotal Spend: ${document.getElementById("totalSpend").textContent}\n\n*Settlements:*\n`;
+      const rows = document.querySelectorAll("#settlementsList > div");
+      if (rows.length === 0) text += "All settled up!\n";
+      rows.forEach(r => text += `• ${r.innerText.replace(/\s+/g, " ")}\n`);
+      text += `\nLive Tracker: ${window.location.href}`;
+      navigator.clipboard.writeText(text);
+      alert("WhatsApp summary copied to clipboard!");
+    });
   </script>
 </body>
 </html>
