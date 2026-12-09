@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SplitMate — Personal & Admin Expense Tracker</title>
+  <title>SplitMate — Pairwise & Split Expense Tracker</title>
   <script>
     (function() {
       const saved = localStorage.getItem('splitmate_theme');
@@ -48,7 +48,6 @@
       <div class="flex items-center gap-2">
         <span id="roleBadge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"></span>
 
-        <!-- White / Dark Mode Switch -->
         <button id="themeToggle" type="button" title="Switch White / Dark Mode"
           class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1.5 text-xs font-semibold transition">
           <i id="themeIcon" class="fa-solid fa-moon"></i>
@@ -62,7 +61,7 @@
     </div>
   </header>
 
-  <!-- 1. LOGIN GATE SCREEN (Google Login Only) -->
+  <!-- 1. LOGIN GATE SCREEN (Google Only) -->
   <section id="loginGate" class="max-w-md mx-auto px-4 py-16">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-7 shadow-lg space-y-6 text-center">
       <div class="space-y-2">
@@ -71,7 +70,7 @@
         </div>
         <h2 class="font-extrabold text-2xl">Apna Hisaab Dekhein</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          Apne Google account se login karein — aapko aapka total paid, total udhar aur final kitna dena ya lena hai sab saaf dikhega.
+          Apne Google account se login karein — aapko sirf aapka alag-alag hisaab (kisko kitna dena hai ya kisse kitna lena hai) dikhega.
         </p>
       </div>
 
@@ -96,42 +95,42 @@
     </div>
   </section>
 
-  <!-- 3. FRIEND PERSONAL VIEW (Read-Only + Paid vs Udhar Breakdown) -->
+  <!-- 3. FRIEND PERSONAL VIEW (Read-Only + Separate 1-to-1 Ledgers) -->
   <main id="friendDashboard" class="hidden max-w-3xl mx-auto px-4 py-6 space-y-6">
 
     <!-- Main Net Status Card -->
-    <div id="personalHeroCard" class="p-6 rounded-2xl border shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-center space-y-3">
+    <div class="p-6 rounded-2xl border shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-center space-y-3">
       <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Namaste, <span id="friendHelloName" class="text-indigo-500"></span></p>
       <h2 id="personalStatusTitle" class="text-2xl sm:text-3xl font-extrabold"></h2>
       <p id="personalStatusSub" class="text-xs text-slate-500 dark:text-slate-400"></p>
 
-      <!-- 3-Box Mathematical Breakdown: Paid vs Udhar = Final -->
+      <!-- 3-Box Breakdown -->
       <div class="grid grid-cols-3 gap-2.5 pt-3 text-center">
         <div class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900">
-          <span class="block text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Aapne Diya (Paid)</span>
-          <span id="friendTotalPaid" class="text-base sm:text-lg font-extrabold text-emerald-700 dark:text-emerald-300">₹0.00</span>
+          <span class="block text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Total Lena Hai</span>
+          <span id="friendTotalReceive" class="text-base sm:text-lg font-extrabold text-emerald-700 dark:text-emerald-300">₹0.00</span>
         </div>
-        <div class="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900">
-          <span class="block text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">Aapka Udhar (Share)</span>
-          <span id="friendTotalShare" class="text-base sm:text-lg font-extrabold text-amber-700 dark:text-amber-300">₹0.00</span>
+        <div class="p-3 rounded-xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900">
+          <span class="block text-[10px] font-bold uppercase text-rose-700 dark:text-rose-400">Total Dena Hai</span>
+          <span id="friendTotalOwe" class="text-base sm:text-lg font-extrabold text-rose-700 dark:text-rose-300">₹0.00</span>
         </div>
         <div class="p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900">
-          <span id="friendNetLabel" class="block text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-400">Final Hisaab</span>
+          <span id="friendNetLabel" class="block text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-400">Net Hisaab</span>
           <span id="friendNetAmount" class="text-base sm:text-lg font-extrabold text-indigo-700 dark:text-indigo-300">₹0.00</span>
         </div>
       </div>
 
       <div class="pt-1">
         <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-          <i class="fa-solid fa-lock"></i> Read-Only View (Edit sirf Admin kar sakta hai)
+          <i class="fa-solid fa-lock"></i> Read-Only Personal View (Har bande ka alag hisaab)
         </span>
       </div>
     </div>
 
-    <!-- Personal Settlements -->
+    <!-- Separate 1-to-1 Ledgers for this Friend -->
     <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
       <h3 class="font-bold text-base mb-3 flex items-center gap-2">
-        <i class="fa-solid fa-handshake text-emerald-500"></i> Kisko Dena Hai / Kisse Lena Hai
+        <i class="fa-solid fa-handshake text-emerald-500"></i> Har Bande Se Aapka Alag Hisaab
       </h3>
       <div id="friendPersonalSettlements" class="space-y-2.5"></div>
     </div>
@@ -139,13 +138,13 @@
     <!-- Personal Expense History -->
     <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
       <h3 class="font-bold text-base mb-3 flex items-center gap-2">
-        <i class="fa-solid fa-receipt text-indigo-500"></i> Aapke Kharche & Payments History
+        <i class="fa-solid fa-receipt text-indigo-500"></i> Aapki Entries History
       </h3>
       <div id="friendPersonalExpenses" class="space-y-2.5 max-h-[420px] overflow-y-auto custom-scroll"></div>
     </div>
   </main>
 
-  <!-- 4. UDHAR POP-UP MODAL (Shows Paid vs Udhar = Final Remaining) -->
+  <!-- 4. UDHAR POP-UP MODAL -->
   <div id="udharPopupModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border-2 border-rose-500 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
       <div class="w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl mx-auto">
@@ -156,9 +155,8 @@
           Udhar Reminder
         </span>
         <h3 class="font-extrabold text-xl pt-1">Namaste <span id="popupFriendName"></span>!</h3>
-        <p id="popupFormulaText" class="text-xs text-slate-500 dark:text-slate-400"></p>
         <p class="text-sm text-slate-700 dark:text-slate-200 pt-1">
-          Final baaki: <strong id="popupUdharAmount" class="text-rose-600 dark:text-rose-400 text-lg">₹0.00</strong> dene hain.
+          Aapko total <strong id="popupUdharAmount" class="text-rose-600 dark:text-rose-400 text-lg">₹0.00</strong> dene hain:
         </p>
       </div>
       <div id="popupPayDetails" class="text-left space-y-1.5 bg-slate-50 dark:bg-slate-800/80 p-3 rounded-xl text-xs"></div>
@@ -172,7 +170,7 @@
   <main id="adminDashboard" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-6">
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Group Spend</p>
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Recorded</p>
         <p id="totalSpend" class="text-2xl font-extrabold mt-1">₹0.00</p>
       </div>
       <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -191,7 +189,7 @@
     </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Left Column: Register Friend Directly from Website + Add Expense -->
+      <!-- Left Column: Register Friend + Log Expense -->
       <div class="lg:col-span-5 space-y-6">
 
         <!-- Direct Friend & Gmail Registration -->
@@ -200,7 +198,7 @@
             <i class="fa-solid fa-user-plus text-indigo-500"></i> Register Friend (Direct Website se)
           </h2>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
-            Yahan friend ka naam aur Gmail register karein—woh turant Google se login kar payega.
+            Friend ka naam aur Gmail register karein—woh turant Google se login kar payega.
           </p>
 
           <form id="addFriendForm" class="space-y-2.5 mb-4">
@@ -218,16 +216,26 @@
           <div id="friendsList" class="space-y-2 max-h-56 overflow-y-auto custom-scroll"></div>
         </div>
 
-        <!-- Log Daily Expense -->
+        <!-- Log Expense (With Direct 1-to-1 vs Split Toggle) -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <h2 class="font-bold text-base flex items-center gap-2 mb-4">
-            <i class="fa-solid fa-circle-plus text-emerald-500"></i> Log Daily Expense
+          <h2 class="font-bold text-base flex items-center gap-2 mb-3">
+            <i class="fa-solid fa-circle-plus text-emerald-500"></i> Add Hisaab / Expense
           </h2>
+
+          <!-- Mode Selector -->
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-4">
+            <button type="button" id="modeDirectBtn" class="py-2 px-2 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition">
+              1-to-1 (Bina Split)
+            </button>
+            <button type="button" id="modeSplitBtn" class="py-2 px-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700 transition">
+              Split (Sabme Baantein)
+            </button>
+          </div>
 
           <form id="expenseForm" class="space-y-3.5">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Item / Description</label>
-              <input id="itemInput" type="text" placeholder="e.g., Chai, Auto, Lunch, Paid Cash" required
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Item / Reason</label>
+              <input id="itemInput" type="text" placeholder="e.g., Purana hisab, Cash wapas, Chai" required
                 class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
             </div>
 
@@ -245,21 +253,30 @@
                   <option value="Travel">🚕 Travel</option>
                   <option value="Groceries">🛒 Groceries</option>
                   <option value="Entertainment">🎬 Entertainment</option>
-                  <option value="Settlement / Paid">💸 Settlement / Paid</option>
+                  <option value="Cash Paid / Return">💸 Cash Paid / Return</option>
                   <option value="Other">📦 Other</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Paid By</label>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kisne Diya (Paid By)</label>
               <select id="paidBySelect" required
                 class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"></select>
             </div>
 
-            <div>
+            <!-- DIRECT 1-TO-1 TARGET (Shown in Direct Mode) -->
+            <div id="directTargetBox">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kiske Liye / Kisko Diya (Sirf 1 Banda)</label>
+              <select id="directForSelect"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50/40 dark:bg-slate-800 text-slate-900 dark:text-white"></select>
+              <p id="directPreview" class="text-[11px] text-indigo-600 dark:text-indigo-400 font-medium mt-1.5"></p>
+            </div>
+
+            <!-- MULTI-PERSON SPLIT CHECKBOXES (Shown in Split Mode) -->
+            <div id="splitBox" class="hidden">
               <div class="flex items-center justify-between mb-1.5">
-                <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Split Between (Jiske naam udhar likhna hai)</label>
+                <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Split Between (Jinme Barabar Baantna Hai)</label>
                 <button type="button" id="toggleAllBtn" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Toggle All</button>
               </div>
               <div id="splitParticipants" class="grid grid-cols-2 gap-2 max-h-36 overflow-y-auto custom-scroll p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50"></div>
@@ -267,34 +284,38 @@
             </div>
 
             <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
-              Save Expense
+              Save Hisaab
             </button>
           </form>
         </div>
       </div>
 
-      <!-- Right Column: All Balances, Settlements & History -->
+      <!-- Right Column: Separate Pairwise Settlements, Net Balances & History -->
       <div class="lg:col-span-7 space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Exact 1-to-1 Who Pays Whom (NO cross-mixing!) -->
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <h2 class="font-bold text-base mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-scale-balanced text-amber-500"></i> All Balances
+            <h2 class="font-bold text-base mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-handshake text-emerald-500"></i> Exact 1-to-1 Hisaab
             </h2>
-            <div id="balancesList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
+            <p class="text-[11px] text-slate-400 mb-3">Har 2 logon ka alag khata (bina mix kiye)</p>
+            <div id="settlementsList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
           </div>
 
+          <!-- Overall Net Position -->
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <h2 class="font-bold text-base mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-handshake text-emerald-500"></i> Who Pays Whom
+            <h2 class="font-bold text-base mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-scale-balanced text-amber-500"></i> Overall Net Status
             </h2>
-            <div id="settlementsList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
+            <p class="text-[11px] text-slate-400 mb-3">Kul lena (+) ya dena (-)</p>
+            <div id="balancesList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
           </div>
         </div>
 
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 class="font-bold text-base flex items-center gap-2">
-              <i class="fa-solid fa-receipt text-indigo-500"></i> All Daily Expenses
+              <i class="fa-solid fa-receipt text-indigo-500"></i> All Entries History
             </h2>
             <select id="filterCategory" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
               <option value="ALL">All Categories</option>
@@ -302,7 +323,7 @@
               <option value="Travel">Travel</option>
               <option value="Groceries">Groceries</option>
               <option value="Entertainment">Entertainment</option>
-              <option value="Settlement / Paid">Settlement / Paid</option>
+              <option value="Cash Paid / Return">Cash Paid / Return</option>
               <option value="Other">Other</option>
             </select>
           </div>
@@ -370,9 +391,38 @@
     let unsubFriends = null;
     let unsubExpenses = null;
     let udharPopupShownForSession = false;
+    let entryMode = "direct"; // "direct" (1-to-1) or "split" (multi-person)
 
     const colors = ["bg-indigo-600", "bg-emerald-600", "bg-amber-600", "bg-rose-600", "bg-cyan-600", "bg-purple-600"];
     const getColor = (name) => colors[name.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
+
+    // =========================================================================
+    // MODE SWITCHER (1-TO-1 DIRECT vs SPLIT)
+    // =========================================================================
+    const modeDirectBtn = document.getElementById("modeDirectBtn");
+    const modeSplitBtn = document.getElementById("modeSplitBtn");
+    const directTargetBox = document.getElementById("directTargetBox");
+    const splitBox = document.getElementById("splitBox");
+
+    function setEntryMode(mode) {
+      entryMode = mode;
+      if (mode === "direct") {
+        modeDirectBtn.className = "py-2 px-2 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition";
+        modeSplitBtn.className = "py-2 px-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700 transition";
+        directTargetBox.classList.remove("hidden");
+        splitBox.classList.add("hidden");
+        updateDirectPreview();
+      } else {
+        modeSplitBtn.className = "py-2 px-2 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition";
+        modeDirectBtn.className = "py-2 px-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700 transition";
+        splitBox.classList.remove("hidden");
+        directTargetBox.classList.add("hidden");
+        updateSplitPreview();
+      }
+    }
+
+    modeDirectBtn.addEventListener("click", () => setEntryMode("direct"));
+    modeSplitBtn.addEventListener("click", () => setEntryMode("split"));
 
     // =========================================================================
     // GOOGLE LOGIN / LOGOUT
@@ -463,7 +513,7 @@
     }
 
     // =========================================================================
-    // ADMIN ACTIONS: REGISTER FRIEND DIRECTLY FROM WEBSITE
+    // ADMIN ACTIONS: REGISTER FRIEND & LOG HISAAB
     // =========================================================================
     document.getElementById("addFriendForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -505,35 +555,75 @@
       const amount = parseFloat(document.getElementById("amountInput").value);
       const category = document.getElementById("categoryInput").value;
       const paidBy = document.getElementById("paidBySelect").value;
-      const splitBetween = Array.from(document.querySelectorAll(".participant-cb:checked")).map(cb => cb.value);
 
-      if (!item || isNaN(amount) || amount <= 0 || !paidBy || splitBetween.length === 0) {
-        alert("Saari details bharein aur kam se kam 1 friend select karein.");
+      let splitBetween = [];
+      if (entryMode === "direct") {
+        const target = document.getElementById("directForSelect").value;
+        if (!target || target === paidBy) {
+          alert("Direct 1-to-1 hisaab ke liye 'Kisne Diya' aur 'Kisko Diya' alag-alag select karein!");
+          return;
+        }
+        splitBetween = [target];
+      } else {
+        splitBetween = Array.from(document.querySelectorAll(".participant-cb:checked")).map(cb => cb.value);
+        if (splitBetween.length === 0) {
+          alert("Split mode mein kam se kam 1 friend select karein.");
+          return;
+        }
+      }
+
+      if (!item || isNaN(amount) || amount <= 0 || !paidBy) {
+        alert("Saari details sahi se bharein.");
         return;
       }
 
       document.getElementById("itemInput").value = "";
       document.getElementById("amountInput").value = "";
+      updateDirectPreview();
       updateSplitPreview();
 
       await addDoc(collection(db, "expenses"), {
-        item, amount, category, paidBy, splitBetween,
+        item,
+        amount,
+        category,
+        paidBy,
+        splitBetween,
+        mode: entryMode,
         dateStr: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
         createdAt: serverTimestamp()
       });
     });
 
     window.deleteExpense = async (id) => {
-      if (!isAdmin || !confirm("Is expense ko delete karein?")) return;
+      if (!isAdmin || !confirm("Is entry ko delete karein?")) return;
       await deleteDoc(doc(db, "expenses", id));
     };
+
+    function updateDirectPreview() {
+      const amt = parseFloat(document.getElementById("amountInput").value) || 0;
+      const payer = document.getElementById("paidBySelect").value;
+      const target = document.getElementById("directForSelect").value;
+      const el = document.getElementById("directPreview");
+      if (payer && target && payer !== target) {
+        el.textContent = `Result: ${target} par ${payer} ke ₹${amt.toFixed(2)} udhar judenge (kisi aur se mix nahi hoga).`;
+      } else {
+        el.textContent = "Alag-alag 2 log select karein.";
+      }
+    }
 
     function updateSplitPreview() {
       const amt = parseFloat(document.getElementById("amountInput").value) || 0;
       const count = document.querySelectorAll(".participant-cb:checked").length;
       document.getElementById("splitPreview").textContent = `₹${count > 0 ? (amt / count).toFixed(2) : "0.00"} / person (${count} selected)`;
     }
-    document.getElementById("amountInput").addEventListener("input", updateSplitPreview);
+
+    document.getElementById("amountInput").addEventListener("input", () => {
+      updateDirectPreview();
+      updateSplitPreview();
+    });
+    document.getElementById("paidBySelect").addEventListener("change", updateDirectPreview);
+    document.getElementById("directForSelect").addEventListener("change", updateDirectPreview);
+
     document.getElementById("toggleAllBtn").addEventListener("click", () => {
       const cbs = document.querySelectorAll(".participant-cb");
       const allChecked = Array.from(cbs).every(cb => cb.checked);
@@ -542,69 +632,63 @@
     });
 
     // =========================================================================
-    // CALCULATIONS (PAID, SHARE/UDHAR, AND NET BALANCE)
+    // PAIRWISE (1-TO-1) LEDGER CALCULATION — NO CROSS-PERSON MIXING!
     // =========================================================================
-    function computeFinances() {
+    function computePairwiseFinances() {
+      // pairLedger["Debtor||Creditor"] = amount Debtor owes Creditor
+      const pairLedger = {};
       const balances = {};
-      const totalPaidMap = {};
-      const totalShareMap = {};
-
-      friends.forEach(f => {
-        balances[f.name] = 0;
-        totalPaidMap[f.name] = 0;
-        totalShareMap[f.name] = 0;
-      });
+      friends.forEach(f => balances[f.name] = 0);
 
       let totalSpend = 0;
+
       expenses.forEach(exp => {
         const amt = Number(exp.amount) || 0;
         totalSpend += amt;
-        if (balances[exp.paidBy] === undefined) {
-          balances[exp.paidBy] = 0;
-          totalPaidMap[exp.paidBy] = 0;
-          totalShareMap[exp.paidBy] = 0;
-        }
-        balances[exp.paidBy] += amt;
-        totalPaidMap[exp.paidBy] += amt;
-
+        const payer = exp.paidBy;
         const parts = exp.splitBetween || [];
-        if (parts.length > 0) {
-          const share = amt / parts.length;
-          parts.forEach(p => {
-            if (balances[p] === undefined) {
-              balances[p] = 0;
-              totalPaidMap[p] = 0;
-              totalShareMap[p] = 0;
-            }
-            balances[p] -= share;
-            totalShareMap[p] += share;
-          });
+        if (parts.length === 0) return;
+
+        const share = amt / parts.length;
+        parts.forEach(person => {
+          if (person === payer) return; // Payer's own share doesn't create a debt
+
+          // 'person' owes 'payer' `share`
+          const key = `${person}||${payer}`;
+          pairLedger[key] = (pairLedger[key] || 0) + share;
+
+          balances[payer] = (balances[payer] || 0) + share;
+          balances[person] = (balances[person] || 0) - share;
+        });
+      });
+
+      // Net out ONLY between the SAME two people (A->B vs B->A), never involving a 3rd person!
+      const settlements = [];
+      const visitedPairs = new Set();
+
+      Object.keys(pairLedger).forEach(key => {
+        const [a, b] = key.split("||");
+        const pairId = [a, b].sort().join("::");
+        if (visitedPairs.has(pairId)) return;
+        visitedPairs.add(pairId);
+
+        const aOwesB = pairLedger[`${a}||${b}`] || 0;
+        const bOwesA = pairLedger[`${b}||${a}`] || 0;
+        const net = aOwesB - bOwesA;
+
+        if (net > 0.01) {
+          settlements.push({ from: a, to: b, amount: net });
+        } else if (net < -0.01) {
+          settlements.push({ from: b, to: a, amount: Math.abs(net) });
         }
       });
 
-      const debtors = [], creditors = [];
-      Object.entries(balances).forEach(([name, bal]) => {
-        if (bal < -0.01) debtors.push({ name, amount: -bal });
-        else if (bal > 0.01) creditors.push({ name, amount: bal });
-      });
-
-      const settlements = [];
-      let i = 0, j = 0;
-      while (i < debtors.length && j < creditors.length) {
-        const pay = Math.min(debtors[i].amount, creditors[j].amount);
-        settlements.push({ from: debtors[i].name, to: creditors[j].name, amount: pay });
-        debtors[i].amount -= pay;
-        creditors[j].amount -= pay;
-        if (debtors[i].amount < 0.01) i++;
-        if (creditors[j].amount < 0.01) j++;
-      }
-
-      return { balances, totalPaidMap, totalShareMap, settlements, totalSpend };
+      return { balances, settlements, totalSpend };
     }
 
     function renderApp(dataReady = false) {
       if (!currentUser) return;
-      const { balances, totalPaidMap, totalShareMap, settlements, totalSpend } = computeFinances();
+      const { balances, settlements, totalSpend } = computePairwiseFinances();
 
       if (isAdmin) {
         document.getElementById("adminDashboard").classList.remove("hidden");
@@ -614,7 +698,6 @@
       } else {
         document.getElementById("adminDashboard").classList.add("hidden");
         const userEmail = (currentUser.email || "").toLowerCase();
-
         const matchedFriend = friends.find(f => (f.contact || "").toLowerCase() === userEmail);
 
         if (!matchedFriend) {
@@ -624,89 +707,87 @@
         } else {
           document.getElementById("unmappedNotice").classList.add("hidden");
           document.getElementById("friendDashboard").classList.remove("hidden");
-          renderFriendPersonalDashboard(
-            matchedFriend.name,
-            balances,
-            totalPaidMap[matchedFriend.name] || 0,
-            totalShareMap[matchedFriend.name] || 0,
-            settlements,
-            dataReady
-          );
+          renderFriendPersonalDashboard(matchedFriend.name, settlements, dataReady);
         }
       }
     }
 
     // -------------------------------------------------------------------------
-    // FRIEND PERSONAL DASHBOARD + PAID vs UDHAR CALCULATION + POP-UP
+    // FRIEND PERSONAL DASHBOARD (SEPARATE 1-TO-1 HISAAB + POP-UP)
     // -------------------------------------------------------------------------
-    function renderFriendPersonalDashboard(friendName, balances, paidAmt, shareAmt, settlements, dataReady) {
+    function renderFriendPersonalDashboard(friendName, settlements, dataReady) {
       document.getElementById("friendHelloName").textContent = friendName;
-      const net = balances[friendName] || 0; // paidAmt - shareAmt
 
-      document.getElementById("friendTotalPaid").textContent = `₹${paidAmt.toFixed(2)}`;
-      document.getElementById("friendTotalShare").textContent = `₹${shareAmt.toFixed(2)}`;
+      const myToPay = settlements.filter(s => s.from === friendName);
+      const myToReceive = settlements.filter(s => s.to === friendName);
+
+      const totalOwe = myToPay.reduce((sum, s) => sum + s.amount, 0);
+      const totalReceive = myToReceive.reduce((sum, s) => sum + s.amount, 0);
+      const net = totalReceive - totalOwe;
+
+      document.getElementById("friendTotalReceive").textContent = `₹${totalReceive.toFixed(2)}`;
+      document.getElementById("friendTotalOwe").textContent = `₹${totalOwe.toFixed(2)}`;
 
       const titleEl = document.getElementById("personalStatusTitle");
       const subEl = document.getElementById("personalStatusSub");
       const netLabelEl = document.getElementById("friendNetLabel");
       const netAmtEl = document.getElementById("friendNetAmount");
 
-      if (net > 0.01) {
-        titleEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400">Aapko ₹${net.toFixed(2)} Lena Hai</span>`;
-        subEl.textContent = `Aapne ₹${paidAmt.toFixed(2)} diya hai aur aapka kharcha ₹${shareAmt.toFixed(2)} tha — isliye aapko ₹${net.toFixed(2)} wapas milenge.`;
-        netLabelEl.textContent = "Aapko Lena Hai";
-        netAmtEl.textContent = `+₹${net.toFixed(2)}`;
-        netAmtEl.className = "text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400";
-      } else if (net < -0.01) {
-        const owe = Math.abs(net);
-        titleEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400">Aapko ₹${owe.toFixed(2)} Dena Hai</span>`;
-        subEl.textContent = `Aapka total udhar ₹${shareAmt.toFixed(2)} tha aur aapne ₹${paidAmt.toFixed(2)} diya hai — ab ₹${owe.toFixed(2)} aur dene hain.`;
-        netLabelEl.textContent = "Aapko Dena Hai";
-        netAmtEl.textContent = `₹${owe.toFixed(2)}`;
+      if (totalOwe > 0.01 && totalReceive <= 0.01) {
+        titleEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400">Aapko ₹${totalOwe.toFixed(2)} Dena Hai</span>`;
+        subEl.textContent = "Neeche har bande ka alag-alag hisaab diya gaya hai.";
+        netLabelEl.textContent = "Net Dena Hai";
+        netAmtEl.textContent = `-₹${totalOwe.toFixed(2)}`;
         netAmtEl.className = "text-base sm:text-lg font-extrabold text-rose-600 dark:text-rose-400";
+      } else if (totalReceive > 0.01 && totalOwe <= 0.01) {
+        titleEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400">Aapko ₹${totalReceive.toFixed(2)} Lena Hai</span>`;
+        subEl.textContent = "Neeche dekhein kisse kitne paise lene hain.";
+        netLabelEl.textContent = "Net Lena Hai";
+        netAmtEl.textContent = `+₹${totalReceive.toFixed(2)}`;
+        netAmtEl.className = "text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400";
+      } else if (totalOwe > 0.01 && totalReceive > 0.01) {
+        titleEl.innerHTML = `<span class="text-indigo-600 dark:text-indigo-400">Alag-Alag Lena & Dena Hai</span>`;
+        subEl.textContent = `Aapko ₹${totalReceive.toFixed(2)} lena hai aur ₹${totalOwe.toFixed(2)} dena hai (har bande ka alag khata).`;
+        netLabelEl.textContent = "Net Difference";
+        netAmtEl.textContent = `${net >= 0 ? "+" : "-"}₹${Math.abs(net).toFixed(2)}`;
       } else {
         titleEl.innerHTML = `<span class="text-slate-700 dark:text-slate-200">₹0.00 — Sab Hisaab Clear Hai!</span>`;
-        subEl.textContent = `Aapne ₹${paidAmt.toFixed(2)} diya aur aapka hissa ₹${shareAmt.toFixed(2)} tha — koi udhar baaki nahi hai.`;
-        netLabelEl.textContent = "Final Hisaab";
+        subEl.textContent = "Kisi bhi bande se koi udhar baaki nahi hai.";
+        netLabelEl.textContent = "Net Hisaab";
         netAmtEl.textContent = "₹0.00";
-        netAmtEl.className = "text-base sm:text-lg font-extrabold text-slate-600 dark:text-slate-300";
       }
 
-      const mySettlements = settlements.filter(s => s.from === friendName || s.to === friendName);
+      const mySettlements = [...myToPay, ...myToReceive];
       const settleContainer = document.getElementById("friendPersonalSettlements");
       if (mySettlements.length === 0) {
-        settleContainer.innerHTML = `<p class="text-xs text-slate-400">Koi pending payment nahi hai.</p>`;
+        settleContainer.innerHTML = `<p class="text-xs text-slate-400">Koi pending hisaab nahi hai.</p>`;
       } else {
         settleContainer.innerHTML = mySettlements.map(s => {
           if (s.from === friendName) {
             return `
-              <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-center justify-between text-xs">
+              <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-center justify-between text-xs">
                 <span>Aapko <strong>${s.to}</strong> ko dene hain</span>
                 <span class="font-extrabold text-sm text-rose-600 dark:text-rose-400">₹${s.amount.toFixed(2)}</span>
               </div>`;
           } else {
             return `
-              <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-center justify-between text-xs">
-                <span><strong>${s.from}</strong> aapko dega</span>
+              <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 flex items-center justify-between text-xs">
+                <span><strong>${s.from}</strong> se aapko lene hain</span>
                 <span class="font-extrabold text-sm text-emerald-600 dark:text-emerald-400">+₹${s.amount.toFixed(2)}</span>
               </div>`;
           }
         }).join("");
       }
 
-      // Pop-Up Alert immediately on Google login if friend owes money
-      if (dataReady && !udharPopupShownForSession && net < -0.01) {
+      // Pop-Up Alert immediately on login if friend owes money to anyone
+      if (dataReady && !udharPopupShownForSession && totalOwe > 0.01) {
         udharPopupShownForSession = true;
-        const owe = Math.abs(net);
         document.getElementById("popupFriendName").textContent = friendName;
-        document.getElementById("popupFormulaText").textContent =
-          `Total Udhar ₹${shareAmt.toFixed(2)} − Aapne Diya ₹${paidAmt.toFixed(2)}`;
-        document.getElementById("popupUdharAmount").textContent = `₹${owe.toFixed(2)}`;
+        document.getElementById("popupUdharAmount").textContent = `₹${totalOwe.toFixed(2)}`;
 
-        const toPayList = mySettlements.filter(s => s.from === friendName);
-        document.getElementById("popupPayDetails").innerHTML = toPayList.map(s => `
+        document.getElementById("popupPayDetails").innerHTML = myToPay.map(s => `
           <div class="flex justify-between items-center py-1 border-b border-slate-200 dark:border-slate-700 last:border-0">
-            <span>Kisko dena hai: <strong>${s.to}</strong></span>
+            <span><strong>${s.to}</strong> ko dena hai:</span>
             <span class="font-bold text-rose-600 dark:text-rose-400">₹${s.amount.toFixed(2)}</span>
           </div>
         `).join("");
@@ -722,22 +803,22 @@
           const parts = exp.splitBetween || [];
           const myShare = parts.includes(friendName) ? (Number(exp.amount) / parts.length) : 0;
           const iPaid = exp.paidBy === friendName;
+          const isDirect = parts.length === 1 && parts[0] !== exp.paidBy;
           return `
             <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2">
                   <span class="font-bold text-sm">${exp.item}</span>
-                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-semibold">${exp.category}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-semibold">
+                    ${isDirect ? "1-to-1" : "Split"}
+                  </span>
                 </div>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Paid by <strong>${iPaid ? "Aap (You)" : exp.paidBy}</strong> • Total: ₹${Number(exp.amount).toFixed(2)} • ${exp.dateStr || ""}
+                  Paid by <strong>${iPaid ? "Aap (You)" : exp.paidBy}</strong> ${isDirect ? `→ <strong>${parts[0]}</strong>` : `• Split: ${parts.join(", ")}`} • ${exp.dateStr || ""}
                 </p>
               </div>
               <div class="text-right shrink-0">
-                ${iPaid && myShare === 0
-                  ? `<span class="block text-[10px] text-emerald-500 font-bold">Aapne Jama Kiya</span><span class="font-extrabold text-sm text-emerald-600 dark:text-emerald-400">+₹${Number(exp.amount).toFixed(2)}</span>`
-                  : `<span class="block text-[10px] text-slate-400">Aapka Hissa</span><span class="font-extrabold text-sm">₹${myShare.toFixed(2)}</span>`
-                }
+                <span class="font-extrabold text-sm">₹${(isDirect ? Number(exp.amount) : myShare).toFixed(2)}</span>
               </div>
             </div>`;
         }).join("");
@@ -754,11 +835,13 @@
 
       const friendsList = document.getElementById("friendsList");
       const paidBySelect = document.getElementById("paidBySelect");
+      const directForSelect = document.getElementById("directForSelect");
       const splitParticipants = document.getElementById("splitParticipants");
 
       if (friends.length === 0) {
         friendsList.innerHTML = `<p class="text-xs text-slate-400">Upar se friends aur unka Gmail register karein.</p>`;
         paidBySelect.innerHTML = `<option value="">-- Register friends first --</option>`;
+        directForSelect.innerHTML = `<option value="">-- Register friends first --</option>`;
         splitParticipants.innerHTML = `<p class="text-xs text-slate-400 col-span-2">Register friends first.</p>`;
       } else {
         friendsList.innerHTML = friends.map(f => `
@@ -784,8 +867,18 @@
         `).join("");
 
         const prevPayer = paidBySelect.value;
-        paidBySelect.innerHTML = friends.map(f => `<option value="${f.name}">${f.name}</option>`).join("");
+        const prevDirect = directForSelect.value;
+        const optionsHtml = friends.map(f => `<option value="${f.name}">${f.name}</option>`).join("");
+
+        paidBySelect.innerHTML = optionsHtml;
+        directForSelect.innerHTML = optionsHtml;
+
         if (friends.some(f => f.name === prevPayer)) paidBySelect.value = prevPayer;
+        if (friends.some(f => f.name === prevDirect)) {
+          directForSelect.value = prevDirect;
+        } else if (friends.length > 1) {
+          directForSelect.value = friends[1].name;
+        }
 
         splitParticipants.innerHTML = friends.map(f => `
           <label class="flex items-center gap-2 text-xs font-medium cursor-pointer p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -794,9 +887,19 @@
           </label>
         `).join("");
         document.querySelectorAll(".participant-cb").forEach(cb => cb.addEventListener("change", updateSplitPreview));
+        updateDirectPreview();
         updateSplitPreview();
       }
 
+      // Exact 1-to-1 Settlements List
+      document.getElementById("settlementsList").innerHTML = settlements.map(s => `
+        <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 flex items-center justify-between text-xs">
+          <span><strong class="text-rose-600 dark:text-rose-400">${s.from}</strong> <i class="fa-solid fa-arrow-right mx-1 text-slate-400"></i> <strong class="text-emerald-600 dark:text-emerald-400">${s.to}</strong></span>
+          <span class="font-extrabold text-sm">₹${s.amount.toFixed(2)}</span>
+        </div>
+      `).join("") || `<p class="text-xs text-slate-400">Everyone is squared up!</p>`;
+
+      // Overall Net Balances
       document.getElementById("balancesList").innerHTML = Object.keys(balances).map(name => {
         const val = balances[name];
         const badge = val > 0.01
@@ -807,32 +910,31 @@
         return `<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span class="text-sm font-semibold">${name}</span>${badge}</div>`;
       }).join("") || `<p class="text-xs text-slate-400">No balances yet.</p>`;
 
-      document.getElementById("settlementsList").innerHTML = settlements.map(s => `
-        <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 flex items-center justify-between text-xs">
-          <span><strong class="text-rose-600 dark:text-rose-400">${s.from}</strong> <i class="fa-solid fa-arrow-right mx-1 text-slate-400"></i> <strong class="text-emerald-600 dark:text-emerald-400">${s.to}</strong></span>
-          <span class="font-extrabold text-sm">₹${s.amount.toFixed(2)}</span>
-        </div>
-      `).join("") || `<p class="text-xs text-slate-400">Everyone is squared up!</p>`;
-
       const filterCat = document.getElementById("filterCategory").value;
       const filtered = filterCat === "ALL" ? expenses : expenses.filter(e => e.category === filterCat);
-      document.getElementById("expensesList").innerHTML = filtered.map(exp => `
-        <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-sm truncate">${exp.item}</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-semibold">${exp.category}</span>
+      document.getElementById("expensesList").innerHTML = filtered.map(exp => {
+        const parts = exp.splitBetween || [];
+        const isDirect = parts.length === 1 && parts[0] !== exp.paidBy;
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm truncate">${exp.item}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full ${isDirect ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" : "bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"} font-semibold">
+                  ${isDirect ? "1-to-1 Direct" : "Split"} • ${exp.category}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Paid by <strong>${exp.paidBy}</strong> ${isDirect ? `→ <strong>${parts[0]}</strong>` : `• Split with ${parts.join(", ")}`} • ${exp.dateStr || ""}
+              </p>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Paid by <strong>${exp.paidBy}</strong> • Split with ${(exp.splitBetween || []).join(", ")} • ${exp.dateStr || ""}
-            </p>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="font-extrabold text-base">₹${Number(exp.amount).toFixed(2)}</span>
+              <button type="button" onclick="deleteExpense('${exp.id}')" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
           </div>
-          <div class="flex items-center gap-3 shrink-0">
-            <span class="font-extrabold text-base">₹${Number(exp.amount).toFixed(2)}</span>
-            <button type="button" onclick="deleteExpense('${exp.id}')" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-        </div>
-      `).join("") || `<p class="text-xs text-slate-400 text-center py-6">No expenses yet.</p>`;
+        `;
+      }).join("") || `<p class="text-xs text-slate-400 text-center py-6">No entries yet.</p>`;
     }
 
     document.getElementById("filterCategory").addEventListener("change", () => renderApp(true));
