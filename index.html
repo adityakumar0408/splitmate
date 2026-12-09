@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SplitMate — Personal & Admin Expense Tracker</title>
   <script>
-    // Apply saved theme immediately before page paints
     (function() {
       const saved = localStorage.getItem('splitmate_theme');
       if (saved === 'dark') {
@@ -41,7 +40,7 @@
         <div>
           <h1 class="font-extrabold text-lg tracking-tight leading-none">SplitMate</h1>
           <span id="syncStatus" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1 mt-0.5">
-            Login required to view balance
+            Google login required to view balance
           </span>
         </div>
       </div>
@@ -63,45 +62,23 @@
     </div>
   </header>
 
-  <!-- 1. LOGIN GATE SCREEN -->
-  <section id="loginGate" class="max-w-md mx-auto px-4 py-12">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-lg space-y-5">
-      <div class="text-center space-y-1.5">
-        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl mx-auto shadow">
+  <!-- 1. LOGIN GATE SCREEN (Google Login Only) -->
+  <section id="loginGate" class="max-w-md mx-auto px-4 py-16">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-7 shadow-lg space-y-6 text-center">
+      <div class="space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl mx-auto shadow">
           <i class="fa-solid fa-user-shield"></i>
         </div>
-        <h2 class="font-extrabold text-xl">Apna Hisaab Dekhein</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">
-          Google ya Phone OTP se login karein — aapko sirf aapka kitna paisa lena ya dena hai wahi dikhega.
+        <h2 class="font-extrabold text-2xl">Apna Hisaab Dekhein</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Apne Google account se login karein — aapko aapka total paid, total udhar aur final kitna dena ya lena hai sab saaf dikhega.
         </p>
       </div>
 
-      <button id="googleLoginBtn" type="button" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold text-sm flex items-center justify-center gap-2 transition">
-        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4" alt="Google" />
+      <button id="googleLoginBtn" type="button" class="w-full py-3 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 font-bold text-sm flex items-center justify-center gap-3 shadow-sm transition">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5" alt="Google" />
         Continue with Google
       </button>
-
-      <div class="relative flex py-1 items-center">
-        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
-        <span class="flex-shrink mx-3 text-[11px] uppercase text-slate-400">ya Phone OTP se</span>
-        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
-      </div>
-
-      <div class="space-y-2.5">
-        <input id="phoneInput" type="tel" placeholder="+919876543210" value="+91"
-          class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
-        <button id="sendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-          Send SMS OTP
-        </button>
-        <div id="otpVerifyBox" class="hidden space-y-2 pt-1">
-          <input id="otpCodeInput" type="text" placeholder="Enter 6-digit OTP"
-            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
-          <button id="verifyOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-            Verify & View Balance
-          </button>
-        </div>
-        <div id="recaptcha-container"></div>
-      </div>
 
       <p id="loginError" class="text-xs text-rose-500 font-medium text-center hidden"></p>
     </div>
@@ -111,45 +88,66 @@
   <section id="unmappedNotice" class="hidden max-w-md mx-auto px-4 py-12">
     <div class="bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 rounded-2xl p-6 text-center space-y-3 shadow">
       <i class="fa-solid fa-circle-exclamation text-3xl text-amber-500"></i>
-      <h2 class="font-extrabold text-lg">Email / Phone Registered Nahi Hai</h2>
+      <h2 class="font-extrabold text-lg">Gmail Registered Nahi Hai</h2>
       <p id="unmappedUserText" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400"></p>
       <p class="text-xs text-slate-600 dark:text-slate-300">
-        Admin (<strong>Aditya</strong>) se bolein ki website par aapka naam aur yeh Gmail/Phone register karein.
+        Admin (<strong>Aditya</strong>) se bolein ki website par aapka naam aur yeh Gmail ID register karein.
       </p>
     </div>
   </section>
 
-  <!-- 3. FRIEND PERSONAL VIEW (Read-Only) -->
+  <!-- 3. FRIEND PERSONAL VIEW (Read-Only + Paid vs Udhar Breakdown) -->
   <main id="friendDashboard" class="hidden max-w-3xl mx-auto px-4 py-6 space-y-6">
-    <div id="personalHeroCard" class="p-6 rounded-2xl border shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-center space-y-2">
+
+    <!-- Main Net Status Card -->
+    <div id="personalHeroCard" class="p-6 rounded-2xl border shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-center space-y-3">
       <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Namaste, <span id="friendHelloName" class="text-indigo-500"></span></p>
       <h2 id="personalStatusTitle" class="text-2xl sm:text-3xl font-extrabold"></h2>
       <p id="personalStatusSub" class="text-xs text-slate-500 dark:text-slate-400"></p>
-      <div class="pt-2">
+
+      <!-- 3-Box Mathematical Breakdown: Paid vs Udhar = Final -->
+      <div class="grid grid-cols-3 gap-2.5 pt-3 text-center">
+        <div class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900">
+          <span class="block text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Aapne Diya (Paid)</span>
+          <span id="friendTotalPaid" class="text-base sm:text-lg font-extrabold text-emerald-700 dark:text-emerald-300">₹0.00</span>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900">
+          <span class="block text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">Aapka Udhar (Share)</span>
+          <span id="friendTotalShare" class="text-base sm:text-lg font-extrabold text-amber-700 dark:text-amber-300">₹0.00</span>
+        </div>
+        <div class="p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900">
+          <span id="friendNetLabel" class="block text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-400">Final Hisaab</span>
+          <span id="friendNetAmount" class="text-base sm:text-lg font-extrabold text-indigo-700 dark:text-indigo-300">₹0.00</span>
+        </div>
+      </div>
+
+      <div class="pt-1">
         <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
           <i class="fa-solid fa-lock"></i> Read-Only View (Edit sirf Admin kar sakta hai)
         </span>
       </div>
     </div>
 
+    <!-- Personal Settlements -->
     <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
       <h3 class="font-bold text-base mb-3 flex items-center gap-2">
-        <i class="fa-solid fa-handshake text-emerald-500"></i> Aapka Final Settlement
+        <i class="fa-solid fa-handshake text-emerald-500"></i> Kisko Dena Hai / Kisse Lena Hai
       </h3>
       <div id="friendPersonalSettlements" class="space-y-2.5"></div>
     </div>
 
+    <!-- Personal Expense History -->
     <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
       <h3 class="font-bold text-base mb-3 flex items-center gap-2">
-        <i class="fa-solid fa-receipt text-indigo-500"></i> Aapke Kharche ki History
+        <i class="fa-solid fa-receipt text-indigo-500"></i> Aapke Kharche & Payments History
       </h3>
       <div id="friendPersonalExpenses" class="space-y-2.5 max-h-[420px] overflow-y-auto custom-scroll"></div>
     </div>
   </main>
 
-  <!-- 4. UDHAR POP-UP MODAL (Appears immediately on login if friend owes money) -->
+  <!-- 4. UDHAR POP-UP MODAL (Shows Paid vs Udhar = Final Remaining) -->
   <div id="udharPopupModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border-2 border-rose-500 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4 animate-bounce-once">
+    <div class="bg-white dark:bg-slate-900 border-2 border-rose-500 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
       <div class="w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl mx-auto">
         <i class="fa-solid fa-bell"></i>
       </div>
@@ -158,8 +156,9 @@
           Udhar Reminder
         </span>
         <h3 class="font-extrabold text-xl pt-1">Namaste <span id="popupFriendName"></span>!</h3>
-        <p class="text-sm text-slate-600 dark:text-slate-300">
-          Aapka total <strong id="popupUdharAmount" class="text-rose-600 dark:text-rose-400 text-lg">₹0.00</strong> udhar baaki hai.
+        <p id="popupFormulaText" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        <p class="text-sm text-slate-700 dark:text-slate-200 pt-1">
+          Final baaki: <strong id="popupUdharAmount" class="text-rose-600 dark:text-rose-400 text-lg">₹0.00</strong> dene hain.
         </p>
       </div>
       <div id="popupPayDetails" class="text-left space-y-1.5 bg-slate-50 dark:bg-slate-800/80 p-3 rounded-xl text-xs"></div>
@@ -201,14 +200,14 @@
             <i class="fa-solid fa-user-plus text-indigo-500"></i> Register Friend (Direct Website se)
           </h2>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
-            Yahan friend ka naam aur Gmail (ya +91 phone) register karein—woh turant Google se login kar payega.
+            Yahan friend ka naam aur Gmail register karein—woh turant Google se login kar payega.
           </p>
 
           <form id="addFriendForm" class="space-y-2.5 mb-4">
             <input id="friendNameInput" type="text" placeholder="Friend ka Naam (e.g. Rohan)" required
               class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
             <div class="flex gap-2">
-              <input id="friendContactInput" type="text" placeholder="Friend ka Gmail (e.g. rohan@gmail.com)" required
+              <input id="friendContactInput" type="email" placeholder="Friend ka Gmail (e.g. rohan@gmail.com)" required
                 class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
               <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
                 Register
@@ -228,7 +227,7 @@
           <form id="expenseForm" class="space-y-3.5">
             <div>
               <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Item / Description</label>
-              <input id="itemInput" type="text" placeholder="e.g., Chai, Auto, Lunch" required
+              <input id="itemInput" type="text" placeholder="e.g., Chai, Auto, Lunch, Paid Cash" required
                 class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
             </div>
 
@@ -246,6 +245,7 @@
                   <option value="Travel">🚕 Travel</option>
                   <option value="Groceries">🛒 Groceries</option>
                   <option value="Entertainment">🎬 Entertainment</option>
+                  <option value="Settlement / Paid">💸 Settlement / Paid</option>
                   <option value="Other">📦 Other</option>
                 </select>
               </div>
@@ -259,7 +259,7 @@
 
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Split Between</label>
+                <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">Split Between (Jiske naam udhar likhna hai)</label>
                 <button type="button" id="toggleAllBtn" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Toggle All</button>
               </div>
               <div id="splitParticipants" class="grid grid-cols-2 gap-2 max-h-36 overflow-y-auto custom-scroll p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50"></div>
@@ -302,6 +302,7 @@
               <option value="Travel">Travel</option>
               <option value="Groceries">Groceries</option>
               <option value="Entertainment">Entertainment</option>
+              <option value="Settlement / Paid">Settlement / Paid</option>
               <option value="Other">Other</option>
             </select>
           </div>
@@ -314,8 +315,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
-      RecaptchaVerifier, signInWithPhoneNumber
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, onSnapshot, query, orderBy, serverTimestamp
@@ -335,10 +335,9 @@
 
     // 2. ADMIN (SIRF TUM)
     const ADMIN_EMAILS = ["adityagond0408@gmail.com"];
-    const ADMIN_PHONES = ["+919506419238"];
 
     // =========================================================================
-    // WHITE / DARK MODE SWITCH (100% WORKING)
+    // WHITE / DARK MODE SWITCH
     // =========================================================================
     const themeToggle = document.getElementById("themeToggle");
     const themeIcon = document.getElementById("themeIcon");
@@ -370,46 +369,22 @@
     let isAdmin = false;
     let unsubFriends = null;
     let unsubExpenses = null;
-    let confirmationResult = null;
     let udharPopupShownForSession = false;
 
     const colors = ["bg-indigo-600", "bg-emerald-600", "bg-amber-600", "bg-rose-600", "bg-cyan-600", "bg-purple-600"];
     const getColor = (name) => colors[name.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
 
     // =========================================================================
-    // LOGIN / LOGOUT
+    // GOOGLE LOGIN / LOGOUT
     // =========================================================================
     const loginError = document.getElementById("loginError");
 
     document.getElementById("googleLoginBtn").addEventListener("click", async () => {
       try {
+        loginError.classList.add("hidden");
         await signInWithPopup(auth, new GoogleAuthProvider());
       } catch (err) {
         loginError.textContent = err.message;
-        loginError.classList.remove("hidden");
-      }
-    });
-
-    document.getElementById("sendOtpBtn").addEventListener("click", async () => {
-      try {
-        const phone = document.getElementById("phoneInput").value.trim();
-        if (!window.recaptchaVerifier) {
-          window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
-        }
-        confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
-        document.getElementById("otpVerifyBox").classList.remove("hidden");
-        loginError.classList.add("hidden");
-      } catch (err) {
-        loginError.textContent = err.message;
-        loginError.classList.remove("hidden");
-      }
-    });
-
-    document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
-      try {
-        await confirmationResult.confirm(document.getElementById("otpCodeInput").value.trim());
-      } catch (err) {
-        loginError.textContent = "Invalid OTP code. Please try again.";
         loginError.classList.remove("hidden");
       }
     });
@@ -445,7 +420,7 @@
         document.getElementById("friendDashboard").classList.add("hidden");
         document.getElementById("unmappedNotice").classList.add("hidden");
         document.getElementById("udharPopupModal").classList.add("hidden");
-        syncStatus.textContent = "Login required to view balance";
+        syncStatus.textContent = "Google login required to view balance";
         return;
       }
 
@@ -454,15 +429,14 @@
       roleBadge.classList.remove("hidden");
 
       const emailMatch = user.email && ADMIN_EMAILS.includes(user.email.toLowerCase());
-      const phoneMatch = user.phoneNumber && ADMIN_PHONES.includes(user.phoneNumber);
-      isAdmin = Boolean(emailMatch || phoneMatch);
+      isAdmin = Boolean(emailMatch);
 
       if (isAdmin) {
         roleBadge.innerHTML = `<i class="fa-solid fa-crown mr-1 text-amber-500"></i> Admin (Full Edit)`;
         syncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Admin Live Sync`;
       } else {
         roleBadge.innerHTML = `<i class="fa-solid fa-eye mr-1"></i> Personal View`;
-        syncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> ${user.email || user.phoneNumber}`;
+        syncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> ${user.email}`;
       }
 
       startRealtimeListeners();
@@ -503,7 +477,7 @@
         return;
       }
       if (friends.some(f => (f.contact || "").toLowerCase() === contact)) {
-        alert("Yeh Gmail/Phone pehle se kisi friend se linked hai!");
+        alert("Yeh Gmail pehle se kisi friend se linked hai!");
         return;
       }
 
@@ -514,7 +488,7 @@
 
     window.editFriendContact = async (id, name, oldContact) => {
       if (!isAdmin) return;
-      const updated = prompt(`${name} ka Gmail ya Phone (+91...) update karein:`, oldContact || "");
+      const updated = prompt(`${name} ka Gmail ID update karein:`, oldContact || "");
       if (updated === null) return;
       await updateDoc(doc(db, "friends", id), { contact: updated.trim().toLowerCase() });
     };
@@ -568,25 +542,42 @@
     });
 
     // =========================================================================
-    // CALCULATIONS & RENDERING
+    // CALCULATIONS (PAID, SHARE/UDHAR, AND NET BALANCE)
     // =========================================================================
     function computeFinances() {
       const balances = {};
-      friends.forEach(f => balances[f.name] = 0);
+      const totalPaidMap = {};
+      const totalShareMap = {};
+
+      friends.forEach(f => {
+        balances[f.name] = 0;
+        totalPaidMap[f.name] = 0;
+        totalShareMap[f.name] = 0;
+      });
 
       let totalSpend = 0;
       expenses.forEach(exp => {
         const amt = Number(exp.amount) || 0;
         totalSpend += amt;
-        if (balances[exp.paidBy] === undefined) balances[exp.paidBy] = 0;
+        if (balances[exp.paidBy] === undefined) {
+          balances[exp.paidBy] = 0;
+          totalPaidMap[exp.paidBy] = 0;
+          totalShareMap[exp.paidBy] = 0;
+        }
         balances[exp.paidBy] += amt;
+        totalPaidMap[exp.paidBy] += amt;
 
         const parts = exp.splitBetween || [];
         if (parts.length > 0) {
           const share = amt / parts.length;
           parts.forEach(p => {
-            if (balances[p] === undefined) balances[p] = 0;
+            if (balances[p] === undefined) {
+              balances[p] = 0;
+              totalPaidMap[p] = 0;
+              totalShareMap[p] = 0;
+            }
             balances[p] -= share;
+            totalShareMap[p] += share;
           });
         }
       });
@@ -608,12 +599,12 @@
         if (creditors[j].amount < 0.01) j++;
       }
 
-      return { balances, settlements, totalSpend };
+      return { balances, totalPaidMap, totalShareMap, settlements, totalSpend };
     }
 
     function renderApp(dataReady = false) {
       if (!currentUser) return;
-      const { balances, settlements, totalSpend } = computeFinances();
+      const { balances, totalPaidMap, totalShareMap, settlements, totalSpend } = computeFinances();
 
       if (isAdmin) {
         document.getElementById("adminDashboard").classList.remove("hidden");
@@ -623,43 +614,62 @@
       } else {
         document.getElementById("adminDashboard").classList.add("hidden");
         const userEmail = (currentUser.email || "").toLowerCase();
-        const userPhone = (currentUser.phoneNumber || "").toLowerCase();
 
-        const matchedFriend = friends.find(f => {
-          const c = (f.contact || "").toLowerCase();
-          return c && (c === userEmail || c === userPhone);
-        });
+        const matchedFriend = friends.find(f => (f.contact || "").toLowerCase() === userEmail);
 
         if (!matchedFriend) {
           document.getElementById("friendDashboard").classList.add("hidden");
           document.getElementById("unmappedNotice").classList.remove("hidden");
-          document.getElementById("unmappedUserText").textContent = `Aapka Login ID: ${currentUser.email || currentUser.phoneNumber}`;
+          document.getElementById("unmappedUserText").textContent = `Aapka Gmail ID: ${currentUser.email}`;
         } else {
           document.getElementById("unmappedNotice").classList.add("hidden");
           document.getElementById("friendDashboard").classList.remove("hidden");
-          renderFriendPersonalDashboard(matchedFriend.name, balances, settlements, dataReady);
+          renderFriendPersonalDashboard(
+            matchedFriend.name,
+            balances,
+            totalPaidMap[matchedFriend.name] || 0,
+            totalShareMap[matchedFriend.name] || 0,
+            settlements,
+            dataReady
+          );
         }
       }
     }
 
     // -------------------------------------------------------------------------
-    // FRIEND PERSONAL DASHBOARD + UDHAR POP-UP ON LOGIN
+    // FRIEND PERSONAL DASHBOARD + PAID vs UDHAR CALCULATION + POP-UP
     // -------------------------------------------------------------------------
-    function renderFriendPersonalDashboard(friendName, balances, settlements, dataReady) {
+    function renderFriendPersonalDashboard(friendName, balances, paidAmt, shareAmt, settlements, dataReady) {
       document.getElementById("friendHelloName").textContent = friendName;
-      const net = balances[friendName] || 0;
+      const net = balances[friendName] || 0; // paidAmt - shareAmt
+
+      document.getElementById("friendTotalPaid").textContent = `₹${paidAmt.toFixed(2)}`;
+      document.getElementById("friendTotalShare").textContent = `₹${shareAmt.toFixed(2)}`;
+
       const titleEl = document.getElementById("personalStatusTitle");
       const subEl = document.getElementById("personalStatusSub");
+      const netLabelEl = document.getElementById("friendNetLabel");
+      const netAmtEl = document.getElementById("friendNetAmount");
 
       if (net > 0.01) {
         titleEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400">Aapko ₹${net.toFixed(2)} Lena Hai</span>`;
-        subEl.textContent = "Aapne apne hisse se zyada kharch kiya hai. Neeche dekhein kaun aapko paise dega.";
+        subEl.textContent = `Aapne ₹${paidAmt.toFixed(2)} diya hai aur aapka kharcha ₹${shareAmt.toFixed(2)} tha — isliye aapko ₹${net.toFixed(2)} wapas milenge.`;
+        netLabelEl.textContent = "Aapko Lena Hai";
+        netAmtEl.textContent = `+₹${net.toFixed(2)}`;
+        netAmtEl.className = "text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400";
       } else if (net < -0.01) {
-        titleEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400">Aapko ₹${Math.abs(net).toFixed(2)} Dena Hai</span>`;
-        subEl.textContent = "Neeche dekhein aapko kisko kitne paise transfer karne hain.";
+        const owe = Math.abs(net);
+        titleEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400">Aapko ₹${owe.toFixed(2)} Dena Hai</span>`;
+        subEl.textContent = `Aapka total udhar ₹${shareAmt.toFixed(2)} tha aur aapne ₹${paidAmt.toFixed(2)} diya hai — ab ₹${owe.toFixed(2)} aur dene hain.`;
+        netLabelEl.textContent = "Aapko Dena Hai";
+        netAmtEl.textContent = `₹${owe.toFixed(2)}`;
+        netAmtEl.className = "text-base sm:text-lg font-extrabold text-rose-600 dark:text-rose-400";
       } else {
         titleEl.innerHTML = `<span class="text-slate-700 dark:text-slate-200">₹0.00 — Sab Hisaab Clear Hai!</span>`;
-        subEl.textContent = "Aapko na kisi ko dena hai, na kisi se lena hai.";
+        subEl.textContent = `Aapne ₹${paidAmt.toFixed(2)} diya aur aapka hissa ₹${shareAmt.toFixed(2)} tha — koi udhar baaki nahi hai.`;
+        netLabelEl.textContent = "Final Hisaab";
+        netAmtEl.textContent = "₹0.00";
+        netAmtEl.className = "text-base sm:text-lg font-extrabold text-slate-600 dark:text-slate-300";
       }
 
       const mySettlements = settlements.filter(s => s.from === friendName || s.to === friendName);
@@ -671,7 +681,7 @@
           if (s.from === friendName) {
             return `
               <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 flex items-center justify-between text-xs">
-                <span>Aapko <strong>${s.to}</strong> ko dena hai</span>
+                <span>Aapko <strong>${s.to}</strong> ko dene hain</span>
                 <span class="font-extrabold text-sm text-rose-600 dark:text-rose-400">₹${s.amount.toFixed(2)}</span>
               </div>`;
           } else {
@@ -684,11 +694,15 @@
         }).join("");
       }
 
-      // Trigger Pop-Up Alert immediately on login if friend has udhar (net < -0.01)
+      // Pop-Up Alert immediately on Google login if friend owes money
       if (dataReady && !udharPopupShownForSession && net < -0.01) {
         udharPopupShownForSession = true;
+        const owe = Math.abs(net);
         document.getElementById("popupFriendName").textContent = friendName;
-        document.getElementById("popupUdharAmount").textContent = `₹${Math.abs(net).toFixed(2)}`;
+        document.getElementById("popupFormulaText").textContent =
+          `Total Udhar ₹${shareAmt.toFixed(2)} − Aapne Diya ₹${paidAmt.toFixed(2)}`;
+        document.getElementById("popupUdharAmount").textContent = `₹${owe.toFixed(2)}`;
+
         const toPayList = mySettlements.filter(s => s.from === friendName);
         document.getElementById("popupPayDetails").innerHTML = toPayList.map(s => `
           <div class="flex justify-between items-center py-1 border-b border-slate-200 dark:border-slate-700 last:border-0">
@@ -702,11 +716,12 @@
       const myExpenses = expenses.filter(e => e.paidBy === friendName || (e.splitBetween || []).includes(friendName));
       const expContainer = document.getElementById("friendPersonalExpenses");
       if (myExpenses.length === 0) {
-        expContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Aapke naam par abhi koi kharcha nahi hai.</p>`;
+        expContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Aapke naam par abhi koi entry nahi hai.</p>`;
       } else {
         expContainer.innerHTML = myExpenses.map(exp => {
           const parts = exp.splitBetween || [];
           const myShare = parts.includes(friendName) ? (Number(exp.amount) / parts.length) : 0;
+          const iPaid = exp.paidBy === friendName;
           return `
             <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between gap-3">
               <div>
@@ -715,12 +730,14 @@
                   <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-semibold">${exp.category}</span>
                 </div>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Paid by <strong>${exp.paidBy === friendName ? "Aap (You)" : exp.paidBy}</strong> • Total: ₹${Number(exp.amount).toFixed(2)} • ${exp.dateStr || ""}
+                  Paid by <strong>${iPaid ? "Aap (You)" : exp.paidBy}</strong> • Total: ₹${Number(exp.amount).toFixed(2)} • ${exp.dateStr || ""}
                 </p>
               </div>
               <div class="text-right shrink-0">
-                <span class="block text-[10px] text-slate-400">Aapka Hissa</span>
-                <span class="font-extrabold text-sm">₹${myShare.toFixed(2)}</span>
+                ${iPaid && myShare === 0
+                  ? `<span class="block text-[10px] text-emerald-500 font-bold">Aapne Jama Kiya</span><span class="font-extrabold text-sm text-emerald-600 dark:text-emerald-400">+₹${Number(exp.amount).toFixed(2)}</span>`
+                  : `<span class="block text-[10px] text-slate-400">Aapka Hissa</span><span class="font-extrabold text-sm">₹${myShare.toFixed(2)}</span>`
+                }
               </div>
             </div>`;
         }).join("");
@@ -756,7 +773,7 @@
               </div>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
-              <button type="button" onclick="editFriendContact('${f.id}', '${f.name.replace(/'/g, "\\'")}', '${(f.contact || "").replace(/'/g, "\\'")}')" title="Edit Gmail/Phone" class="text-indigo-500 hover:text-indigo-700">
+              <button type="button" onclick="editFriendContact('${f.id}', '${f.name.replace(/'/g, "\\'")}', '${(f.contact || "").replace(/'/g, "\\'")}')" title="Edit Gmail" class="text-indigo-500 hover:text-indigo-700">
                 <i class="fa-solid fa-pen"></i>
               </button>
               <button type="button" onclick="removeFriend('${f.id}', '${f.name.replace(/'/g, "\\'")}')" title="Remove" class="text-slate-400 hover:text-rose-500">
