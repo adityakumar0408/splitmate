@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SplitMate — Pairwise Expense Tracker + UPI & WhatsApp</title>
+  <title>SplitMate — Pairwise Expense Tracker + GPay/PhonePe & QR</title>
   <script>
     (function() {
       const saved = localStorage.getItem('splitmate_theme');
@@ -70,7 +70,7 @@
         </div>
         <h2 class="font-extrabold text-2xl">Apna Hisaab Dekhein</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          Apne Google account se login karein — aapko sirf aapka alag-alag hisaab aur direct UPI payment option dikhega.
+          Apne Google account se login karein — aapko sirf aapka alag-alag hisaab aur GPay, PhonePe, WhatsApp Pay ya QR code option dikhega.
         </p>
       </div>
 
@@ -95,7 +95,7 @@
     </div>
   </section>
 
-  <!-- 3. FRIEND PERSONAL VIEW (Read-Only + Separate 1-to-1 Ledgers + One-Tap UPI Pay) -->
+  <!-- 3. FRIEND PERSONAL VIEW -->
   <main id="friendDashboard" class="hidden max-w-3xl mx-auto px-4 py-6 space-y-6">
 
     <!-- Main Net Status Card -->
@@ -127,7 +127,7 @@
       </div>
     </div>
 
-    <!-- Separate 1-to-1 Ledgers + One-Tap UPI Pay Buttons -->
+    <!-- Separate 1-to-1 Ledgers + 4 Payment Buttons + Mark Paid Request -->
     <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
       <h3 class="font-bold text-base mb-3 flex items-center gap-2">
         <i class="fa-solid fa-handshake text-emerald-500"></i> Har Bande Se Aapka Alag Hisaab
@@ -144,7 +144,7 @@
     </div>
   </main>
 
-  <!-- 4. UDHAR POP-UP MODAL WITH ONE-TAP UPI PAY -->
+  <!-- 4. UDHAR POP-UP MODAL WITH GPAY, PHONEPE, WHATSAPP PAY & QR -->
   <div id="udharPopupModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border-2 border-rose-500 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
       <div class="w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl mx-auto">
@@ -159,7 +159,7 @@
           Aapko total <strong id="popupUdharAmount" class="text-rose-600 dark:text-rose-400 text-lg">₹0.00</strong> dene hain:
         </p>
       </div>
-      <div id="popupPayDetails" class="text-left space-y-2 bg-slate-50 dark:bg-slate-800/80 p-3 rounded-xl text-xs"></div>
+      <div id="popupPayDetails" class="text-left space-y-2.5 bg-slate-50 dark:bg-slate-800/80 p-3 rounded-xl text-xs"></div>
       <button id="closeUdharPopupBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition">
         Baad Mein Dekhenge (Close)
       </button>
@@ -183,12 +183,23 @@
         <p id="qrAmountLabel" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400"></p>
         <p id="qrUpiIdLabel" class="text-[11px] text-slate-400 font-mono"></p>
       </div>
-      <p class="text-[11px] text-slate-500 dark:text-slate-400">GPay, PhonePe, Paytm ya kisi bhi UPI app se scan karein.</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400">GPay, PhonePe, Paytm ya WhatsApp se scan karein (Lifetime valid).</p>
     </div>
   </div>
 
   <!-- 5. ADMIN FULL DASHBOARD -->
   <main id="adminDashboard" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Pending Payment Approvals Banner (Appears when a friend clicks "I Have Paid") -->
+    <section id="pendingClaimsSection" class="hidden bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-400 dark:border-amber-700 p-4 rounded-2xl shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-extrabold text-sm text-amber-900 dark:text-amber-300 flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left"></i> Payment Approval Requests (Friend ne Pay kiya hai)
+        </h2>
+      </div>
+      <div id="pendingClaimsList" class="space-y-2"></div>
+    </section>
+
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Recorded</p>
@@ -213,13 +224,12 @@
       <!-- Left Column: Register Friend (+ UPI ID) + Log Expense -->
       <div class="lg:col-span-5 space-y-6">
 
-        <!-- Direct Friend, Gmail & UPI ID Registration -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <h2 class="font-bold text-base flex items-center gap-2 mb-1">
             <i class="fa-solid fa-user-plus text-indigo-500"></i> Register Friend & UPI ID
           </h2>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
-            Apna aur dosto ka Gmail + UPI ID save karein taaki jisko paisa lena ho usko seedha <strong>One-Tap UPI Pay</strong> button mile.
+            Apna aur dosto ka Gmail + UPI ID save karein taaki GPay, PhonePe, WhatsApp aur QR buttons active rahein.
           </p>
 
           <form id="addFriendForm" class="space-y-2.5 mb-4">
@@ -239,7 +249,7 @@
           <div id="friendsList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
         </div>
 
-        <!-- Log Expense (With Direct 1-to-1 vs Split Toggle) -->
+        <!-- Log Expense -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <h2 class="font-bold text-base flex items-center gap-2 mb-3">
             <i class="fa-solid fa-circle-plus text-emerald-500"></i> Add Hisaab / Expense
@@ -310,10 +320,9 @@
         </div>
       </div>
 
-      <!-- Right Column: Separate Pairwise Settlements (+ WhatsApp Reminder), Net Balances & History -->
+      <!-- Right Column -->
       <div class="lg:col-span-7 space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Exact 1-to-1 Who Pays Whom + WhatsApp Reminder Button -->
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <h2 class="font-bold text-base mb-1 flex items-center gap-2">
               <i class="fa-solid fa-handshake text-emerald-500"></i> Exact 1-to-1 Hisaab
@@ -322,7 +331,6 @@
             <div id="settlementsList" class="space-y-2.5 max-h-64 overflow-y-auto custom-scroll"></div>
           </div>
 
-          <!-- Overall Net Position -->
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <h2 class="font-bold text-base mb-1 flex items-center gap-2">
               <i class="fa-solid fa-scale-balanced text-amber-500"></i> Overall Net Status
@@ -374,9 +382,8 @@
       appId: "1:1073405122896:web:9b8e5f5c9f42b2d749f455"
     };
 
-    // 2. ADMIN (SIRF TUM) & DEFAULT FALLBACK UPI ID
+    // 2. ADMIN (SIRF TUM)
     const ADMIN_EMAILS = ["adityagond0408@gmail.com"];
-    const DEFAULT_ADMIN_UPI = ""; // Optional: Tum apna UPI ID direct website par bhi save kar sakte ho!
 
     // =========================================================================
     // WHITE / DARK MODE SWITCH
@@ -407,10 +414,12 @@
 
     let friends = [];
     let expenses = [];
+    let paymentClaims = [];
     let currentUser = null;
     let isAdmin = false;
     let unsubFriends = null;
     let unsubExpenses = null;
+    let unsubClaims = null;
     let udharPopupShownForSession = false;
     let entryMode = "direct";
 
@@ -418,23 +427,55 @@
     const getColor = (name) => colors[name.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
 
     // =========================================================================
-    // UPI DEEP LINK + QR CODE GENERATOR HELPERS
+    // APP-SPECIFIC UPI LINKS (GPAY, PHONEPE, WHATSAPP/GENERIC UPI, QR CODE)
     // =========================================================================
     function getUpiIdForPerson(personName) {
       const f = friends.find(x => x.name.toLowerCase() === personName.toLowerCase());
-      if (f && f.upiId && f.upiId.trim()) return f.upiId.trim();
-      if (f && ADMIN_EMAILS.includes((f.contact || "").toLowerCase()) && DEFAULT_ADMIN_UPI) return DEFAULT_ADMIN_UPI;
-      return "";
+      return (f && f.upiId && f.upiId.trim()) ? f.upiId.trim() : "";
     }
 
-    function buildUpiUri(upiId, payeeName, amount) {
+    function buildAppUpiLinks(upiId, payeeName, amount) {
       const amtStr = Number(amount).toFixed(2);
-      return `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amtStr}&cu=INR&tn=${encodeURIComponent("SplitMate Udhar Clear")}`;
+      const queryParams = `pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amtStr}&cu=INR&tn=${encodeURIComponent("SplitMate Hisaab")}`;
+      return {
+        gpay: `tez://upi/pay?${queryParams}`,
+        phonepe: `phonepe://pay?${queryParams}`,
+        whatsapp: `upi://pay?${queryParams}`,
+        standard: `upi://pay?${queryParams}`
+      };
+    }
+
+    function renderPaymentButtonsGrid(upiId, payeeName, amount, compact = false) {
+      const links = buildAppUpiLinks(upiId, payeeName, amount);
+      const safeUpi = upiId.replace(/'/g, "\\'");
+      const safeName = payeeName.replace(/'/g, "\\'");
+      const btnPad = compact ? "py-1.5 px-2 text-[11px]" : "py-2 px-2.5 text-xs";
+
+      return `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-2">
+          <a href="${links.gpay}"
+             class="${btnPad} rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+            <i class="fa-brands fa-google-pay text-sm"></i> GPay
+          </a>
+          <a href="${links.phonepe}"
+             class="${btnPad} rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+            <i class="fa-solid fa-mobile-screen-button"></i> PhonePe
+          </a>
+          <a href="${links.whatsapp}"
+             class="${btnPad} rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+            <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
+          </a>
+          <button type="button" onclick="openQrModal('${safeUpi}', '${safeName}', ${amount})"
+             class="${btnPad} rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-qrcode"></i> QR Code
+          </button>
+        </div>
+      `;
     }
 
     window.openQrModal = (upiId, payeeName, amount) => {
-      const upiUri = buildUpiUri(upiId, payeeName, amount);
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}`;
+      const links = buildAppUpiLinks(upiId, payeeName, amount);
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(links.standard)}`;
       document.getElementById("qrCodeImg").src = qrUrl;
       document.getElementById("qrPayeeLabel").textContent = `Pay to: ${payeeName}`;
       document.getElementById("qrAmountLabel").textContent = `₹${Number(amount).toFixed(2)}`;
@@ -447,12 +488,58 @@
     });
 
     // =========================================================================
+    // FRIEND "I HAVE PAID" NOTIFICATION REQUEST (FOR 1-CLICK ADMIN APPROVAL)
+    // =========================================================================
+    window.submitPaymentClaim = async (fromName, toName, amount) => {
+      const existing = paymentClaims.find(c => c.from === fromName && c.to === toName);
+      if (existing) {
+        alert("Aapne pehle hi payment notification bhej diya hai. Admin ke approve karte hi hisaab update ho jayega!");
+        return;
+      }
+      const note = prompt(`Kya aapne ${toName} ko ₹${Number(amount).toFixed(2)} pay kar diye hain? (Optional: GPay/PhonePe App naam ya note likhein):`, "Paid via UPI");
+      if (note === null) return;
+
+      try {
+        await addDoc(collection(db, "payment_claims"), {
+          from: fromName,
+          to: toName,
+          amount: Number(amount),
+          note: note.trim() || "Paid via UPI",
+          createdAt: serverTimestamp()
+        });
+        alert("Notification Admin (Aditya) ko bhej diya gaya hai! Jaise hi woh verify karke Approve karenge, aapka udhar minus ho jayega.");
+      } catch (err) {
+        alert("Firestore Rules update karein taaki friend payment notification bhej sake (neeche instructions dekhein).");
+      }
+    };
+
+    window.approvePaymentClaim = async (claimId, fromName, toName, amount, note) => {
+      if (!isAdmin) return;
+      await addDoc(collection(db, "expenses"), {
+        item: `UPI Payment (${note || "Verified"})`,
+        amount: Number(amount),
+        category: "Cash Paid / Return",
+        paidBy: fromName,
+        splitBetween: [toName],
+        mode: "direct",
+        dateStr: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+        createdAt: serverTimestamp()
+      });
+      await deleteDoc(doc(db, "payment_claims", claimId));
+    };
+
+    window.rejectPaymentClaim = async (claimId) => {
+      if (!isAdmin || !confirm("Is payment request ko reject / delete karein?")) return;
+      await deleteDoc(doc(db, "payment_claims", claimId));
+    };
+
+    // =========================================================================
     // WHATSAPP INDIVIDUAL REMINDER HELPER
     // =========================================================================
     window.sendWhatsAppReminder = (debtorName, creditorName, amount) => {
       const amtStr = Number(amount).toFixed(2);
       const appUrl = window.location.origin + window.location.pathname;
-      const msg = `Bhai *${debtorName}*, tera *₹${amtStr}* udhar baaki hai (*${creditorName}* ko dena hai).\n\nApna poora hisaab aur One-Tap UPI payment option yahan check kar le:\n${appUrl}`;
+      const msg = `Bhai *${debtorName}*, tera *₹${amtStr}* udhar baaki hai (*${creditorName}* ko dena hai).\n\nApna poora hisaab aur GPay / PhonePe / QR payment option yahan check kar le:\n${appUrl}`;
       const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
       window.open(waUrl, "_blank");
     };
@@ -524,6 +611,7 @@
         udharPopupShownForSession = false;
         if (unsubFriends) unsubFriends();
         if (unsubExpenses) unsubExpenses();
+        if (unsubClaims) unsubClaims();
         loginGate.classList.remove("hidden");
         logoutBtn.classList.add("hidden");
         roleBadge.classList.add("hidden");
@@ -556,6 +644,7 @@
     function startRealtimeListeners() {
       if (unsubFriends) unsubFriends();
       if (unsubExpenses) unsubExpenses();
+      if (unsubClaims) unsubClaims();
 
       let friendsLoaded = false;
       let expensesLoaded = false;
@@ -571,10 +660,15 @@
         expensesLoaded = true;
         renderApp(friendsLoaded && expensesLoaded);
       });
+
+      unsubClaims = onSnapshot(query(collection(db, "payment_claims"), orderBy("createdAt", "desc")), (snap) => {
+        paymentClaims = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderApp(friendsLoaded && expensesLoaded);
+      }, () => {});
     }
 
     // =========================================================================
-    // ADMIN ACTIONS: REGISTER FRIEND (+ UPI ID) & LOG HISAAB
+    // ADMIN ACTIONS
     // =========================================================================
     document.getElementById("addFriendForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -700,7 +794,7 @@
     });
 
     // =========================================================================
-    // PAIRWISE (1-TO-1) LEDGER CALCULATION — NO CROSS-PERSON MIXING!
+    // PAIRWISE (1-TO-1) LEDGER CALCULATION
     // =========================================================================
     function computePairwiseFinances() {
       const pairLedger = {};
@@ -778,7 +872,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // FRIEND PERSONAL DASHBOARD + ONE-TAP UPI PAY + QR CODE + POP-UP
+    // FRIEND PERSONAL DASHBOARD (GPAY, PHONEPE, WHATSAPP, QR + "I HAVE PAID")
     // -------------------------------------------------------------------------
     function renderFriendPersonalDashboard(friendName, settlements, dataReady) {
       document.getElementById("friendHelloName").textContent = friendName;
@@ -800,7 +894,7 @@
 
       if (totalOwe > 0.01 && totalReceive <= 0.01) {
         titleEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400">Aapko ₹${totalOwe.toFixed(2)} Dena Hai</span>`;
-        subEl.textContent = "Neeche One-Tap UPI Pay button se seedha GPay / PhonePe / Paytm se pay kar sakte hain.";
+        subEl.textContent = "GPay, PhonePe, WhatsApp ya QR Code se pay karke 'Maine Pay Kar Diya' par click karein.";
         netLabelEl.textContent = "Net Dena Hai";
         netAmtEl.textContent = `-₹${totalOwe.toFixed(2)}`;
         netAmtEl.className = "text-base sm:text-lg font-extrabold text-rose-600 dark:text-rose-400";
@@ -830,18 +924,20 @@
         settleContainer.innerHTML = mySettlements.map(s => {
           if (s.from === friendName) {
             const payeeUpi = getUpiIdForPerson(s.to);
-            const upiBtnHtml = payeeUpi
-              ? `<div class="flex flex-wrap items-center gap-2 pt-2">
-                   <a href="${buildUpiUri(payeeUpi, s.to, s.amount)}"
-                      class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs text-center shadow-sm transition">
-                     <i class="fa-solid fa-bolt mr-1"></i> Pay ₹${s.amount.toFixed(2)} via UPI
-                   </a>
-                   <button type="button" onclick="openQrModal('${payeeUpi.replace(/'/g, "\\'")}', '${s.to.replace(/'/g, "\\'")}', ${s.amount})"
-                      class="py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition">
-                     <i class="fa-solid fa-qrcode mr-1"></i> QR
-                   </button>
-                 </div>`
+            const isPendingApproval = paymentClaims.some(c => c.from === friendName && c.to === s.to);
+
+            const payGrid = payeeUpi
+              ? renderPaymentButtonsGrid(payeeUpi, s.to, s.amount, false)
               : `<p class="text-[11px] text-slate-400 pt-1 italic">${s.to} ka UPI ID abhi set nahi hai.</p>`;
+
+            const claimBtn = isPendingApproval
+              ? `<div class="mt-2 py-1.5 px-3 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[11px] font-bold text-center">
+                   <i class="fa-solid fa-hourglass-half mr-1"></i> Payment Sent — Admin Approval Pending
+                 </div>`
+              : `<button type="button" onclick="submitPaymentClaim('${friendName.replace(/'/g, "\\'")}', '${s.to.replace(/'/g, "\\'")}', ${s.amount})"
+                   class="mt-2 w-full py-1.5 px-3 rounded-lg border border-emerald-400 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/60 dark:hover:bg-emerald-950/50 text-[11px] font-bold transition">
+                   <i class="fa-solid fa-check-circle mr-1"></i> Maine Pay Kar Diya (Notify Admin)
+                 </button>`;
 
             return `
               <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 space-y-1">
@@ -849,7 +945,8 @@
                   <span>Aapko <strong>${s.to}</strong> ko dene hain</span>
                   <span class="font-extrabold text-sm text-rose-600 dark:text-rose-400">₹${s.amount.toFixed(2)}</span>
                 </div>
-                ${upiBtnHtml}
+                ${payGrid}
+                ${claimBtn}
               </div>`;
           } else {
             return `
@@ -861,7 +958,7 @@
         }).join("");
       }
 
-      // Pop-Up Alert immediately on login with One-Tap UPI Pay button
+      // Pop-Up Alert immediately on login with 4 App Buttons
       if (dataReady && !udharPopupShownForSession && totalOwe > 0.01) {
         udharPopupShownForSession = true;
         document.getElementById("popupFriendName").textContent = friendName;
@@ -870,17 +967,12 @@
         document.getElementById("popupPayDetails").innerHTML = myToPay.map(s => {
           const payeeUpi = getUpiIdForPerson(s.to);
           return `
-            <div class="py-1.5 border-b border-slate-200 dark:border-slate-700 last:border-0 space-y-1.5">
+            <div class="py-1.5 border-b border-slate-200 dark:border-slate-700 last:border-0 space-y-1">
               <div class="flex justify-between items-center">
                 <span><strong>${s.to}</strong> ko dena hai:</span>
                 <span class="font-bold text-rose-600 dark:text-rose-400">₹${s.amount.toFixed(2)}</span>
               </div>
-              ${payeeUpi ? `
-                <a href="${buildUpiUri(payeeUpi, s.to, s.amount)}"
-                   class="block w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-center text-xs transition">
-                  <i class="fa-solid fa-bolt mr-1"></i> Pay ₹${s.amount.toFixed(2)} Now (UPI)
-                </a>
-              ` : ""}
+              ${payeeUpi ? renderPaymentButtonsGrid(payeeUpi, s.to, s.amount, true) : ""}
             </div>
           `;
         }).join("");
@@ -919,12 +1011,39 @@
     }
 
     // -------------------------------------------------------------------------
-    // ADMIN FULL DASHBOARD (+ WHATSAPP INDIVIDUAL REMINDER BUTTONS)
+    // ADMIN FULL DASHBOARD
     // -------------------------------------------------------------------------
     function renderAdminDashboard(balances, settlements, totalSpend) {
       document.getElementById("totalSpend").textContent = `₹${totalSpend.toFixed(2)}`;
       document.getElementById("friendCount").textContent = friends.length;
       document.getElementById("expenseCount").textContent = expenses.length;
+
+      // Render Pending Payment Approvals if any friend clicked "Maine Pay Kar Diya"
+      const claimsSec = document.getElementById("pendingClaimsSection");
+      const claimsList = document.getElementById("pendingClaimsList");
+      if (paymentClaims.length > 0) {
+        claimsSec.classList.remove("hidden");
+        claimsList.innerHTML = paymentClaims.map(c => `
+          <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <p class="font-bold"><strong>${c.from}</strong> ne <strong>${c.to}</strong> ko <span class="text-emerald-600 dark:text-emerald-400">₹${Number(c.amount).toFixed(2)}</span> bhejne ka claim kiya hai</p>
+              <p class="text-[11px] text-slate-400">Note: ${c.note || "Paid via UPI"}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="approvePaymentClaim('${c.id}', '${c.from.replace(/'/g, "\\'")}', '${c.to.replace(/'/g, "\\'")}', ${c.amount}, '${(c.note || "").replace(/'/g, "\\'")}')"
+                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
+                <i class="fa-solid fa-check mr-1"></i> Approve & Minus
+              </button>
+              <button type="button" onclick="rejectPaymentClaim('${c.id}')"
+                class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 font-bold transition">
+                Reject
+              </button>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        claimsSec.classList.add("hidden");
+      }
 
       const friendsList = document.getElementById("friendsList");
       const paidBySelect = document.getElementById("paidBySelect");
@@ -985,7 +1104,6 @@
         updateSplitPreview();
       }
 
-      // Exact 1-to-1 Settlements List + Individual WhatsApp Reminder Button
       document.getElementById("settlementsList").innerHTML = settlements.map(s => `
         <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 flex items-center justify-between gap-2 text-xs">
           <span class="truncate"><strong class="text-rose-600 dark:text-rose-400">${s.from}</strong> <i class="fa-solid fa-arrow-right mx-1 text-slate-400"></i> <strong class="text-emerald-600 dark:text-emerald-400">${s.to}</strong></span>
@@ -1000,7 +1118,6 @@
         </div>
       `).join("") || `<p class="text-xs text-slate-400">Everyone is squared up!</p>`;
 
-      // Overall Net Balances
       document.getElementById("balancesList").innerHTML = Object.keys(balances).map(name => {
         const val = balances[name];
         const badge = val > 0.01
@@ -1042,7 +1159,7 @@
 
     document.getElementById("exportBtn").addEventListener("click", () => {
       const appUrl = window.location.origin + window.location.pathname;
-      const text = `Apna hisaab check karne aur UPI se pay karne ke liye is link par jayein aur apne Google account se login karein:\n${appUrl}`;
+      const text = `Apna hisaab check karne aur GPay/PhonePe se pay karne ke liye is link par jayein aur apne Google account se login karein:\n${appUrl}`;
       navigator.clipboard.writeText(text);
       alert("Invite link copied! WhatsApp par group mein bhej dein.");
     });
