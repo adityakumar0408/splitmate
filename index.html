@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SplitMate — Pairwise Expense Tracker + GPay/PhonePe & QR</title>
+  <title>SplitMate — Pairwise Expense Tracker + GPay/PhonePe, QR & Edit</title>
   <script>
     (function() {
       const saved = localStorage.getItem('splitmate_theme');
@@ -144,7 +144,7 @@
     </div>
   </main>
 
-  <!-- 4. UDHAR POP-UP MODAL WITH GPAY, PHONEPE, WHATSAPP PAY & QR -->
+  <!-- 4. UDHAR POP-UP MODAL -->
   <div id="udharPopupModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border-2 border-rose-500 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
       <div class="w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl mx-auto">
@@ -187,10 +187,96 @@
     </div>
   </div>
 
+  <!-- 4C. EDIT RECORD MODAL (ADMIN ONLY) -->
+  <div id="editExpenseModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-indigo-500"></i> Edit Record
+        </h3>
+        <button type="button" id="closeEditModalBtn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="editExpenseForm" class="space-y-3.5">
+        <input type="hidden" id="editExpenseId" />
+
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+          <button type="button" id="editModeDirectBtn" class="py-2 px-2 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition">
+            1-to-1 (Bina Split)
+          </button>
+          <button type="button" id="editModeSplitBtn" class="py-2 px-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">
+            Split (Sabme Baantein)
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Item / Reason</label>
+          <input id="editItemInput" type="text" required
+            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Amount (₹)</label>
+            <input id="editAmountInput" type="number" step="0.01" min="0.01" required
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Date</label>
+            <input id="editDateInput" type="date" required
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Category</label>
+            <select id="editCategoryInput"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+              <option value="Food & Drinks">🍔 Food & Drinks</option>
+              <option value="Travel">🚕 Travel</option>
+              <option value="Groceries">🛒 Groceries</option>
+              <option value="Entertainment">🎬 Entertainment</option>
+              <option value="Cash Paid / Return">💸 Cash Paid / Return</option>
+              <option value="Other">📦 Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kisne Diya</label>
+            <select id="editPaidBySelect" required
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"></select>
+          </div>
+        </div>
+
+        <div id="editDirectTargetBox">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kiske Liye / Kisko Diya (Sirf 1 Banda)</label>
+          <select id="editDirectForSelect"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50/40 dark:bg-slate-800 text-slate-900 dark:text-white"></select>
+        </div>
+
+        <div id="editSplitBox" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Split Between</label>
+          <div id="editSplitParticipants" class="grid grid-cols-2 gap-2 max-h-36 overflow-y-auto custom-scroll p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50"></div>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="cancelEditBtn" class="flex-1 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs transition">
+            Cancel
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">
+            Update Record
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 5. ADMIN FULL DASHBOARD -->
   <main id="adminDashboard" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- Pending Payment Approvals Banner (Appears when a friend clicks "I Have Paid") -->
+    <!-- Pending Payment Approvals Banner -->
     <section id="pendingClaimsSection" class="hidden bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-400 dark:border-amber-700 p-4 rounded-2xl shadow-sm space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="font-extrabold text-sm text-amber-900 dark:text-amber-300 flex items-center gap-2">
@@ -221,7 +307,7 @@
     </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Left Column: Register Friend (+ UPI ID) + Log Expense -->
+      <!-- Left Column -->
       <div class="lg:col-span-5 space-y-6">
 
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -249,7 +335,7 @@
           <div id="friendsList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
         </div>
 
-        <!-- Log Expense -->
+        <!-- Add Expense with Date Picker -->
         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
           <h2 class="font-bold text-base flex items-center gap-2 mb-3">
             <i class="fa-solid fa-circle-plus text-emerald-500"></i> Add Hisaab / Expense
@@ -278,6 +364,14 @@
                   class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
               </div>
               <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Date</label>
+                <input id="dateInput" type="date" required
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Category</label>
                 <select id="categoryInput"
                   class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
@@ -289,12 +383,11 @@
                   <option value="Other">📦 Other</option>
                 </select>
               </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kisne Diya (Paid By)</label>
-              <select id="paidBySelect" required
-                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"></select>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kisne Diya</label>
+                <select id="paidBySelect" required
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"></select>
+              </div>
             </div>
 
             <div id="directTargetBox">
@@ -371,7 +464,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // =========================================================================
-    // 1. APNA FIREBASE CONFIG YAHAN PASTE KAREIN
+    // 1. FIREBASE CONFIG 
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyDiIde13KgeFMMe2HNmr28-A9N6VLdOChM",
@@ -382,8 +475,35 @@
       appId: "1:1073405122896:web:9b8e5f5c9f42b2d749f455"
     };
 
-    // 2. ADMIN (SIRF TUM)
+    // 2. ADMIN
     const ADMIN_EMAILS = ["adityagond0408@gmail.com"];
+
+    // =========================================================================
+    // DATE HELPERS (YYYY-MM-DD <-> "18 Dec 2026")
+    // =========================================================================
+    function getTodayISO() {
+      const today = new Date();
+      const offset = today.getTimezoneOffset();
+      return new Date(today.getTime() - offset * 60000).toISOString().split("T")[0];
+    }
+
+    function isoToDisplayDate(isoStr) {
+      if (!isoStr) return new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      const d = new Date(isoStr + "T00:00:00");
+      return isNaN(d.getTime())
+        ? isoStr
+        : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function displayDateToISO(dateStr) {
+      if (!dateStr) return getTodayISO();
+      const parsed = new Date(dateStr);
+      if (isNaN(parsed.getTime())) return getTodayISO();
+      const offset = parsed.getTimezoneOffset();
+      return new Date(parsed.getTime() - offset * 60000).toISOString().split("T")[0];
+    }
+
+    document.getElementById("dateInput").value = getTodayISO();
 
     // =========================================================================
     // WHITE / DARK MODE SWITCH
@@ -406,7 +526,7 @@
     });
 
     // =========================================================================
-    // INITIALIZE FIREBASE
+    // INITIALIZE FIREBASE & STATE
     // =========================================================================
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -422,6 +542,7 @@
     let unsubClaims = null;
     let udharPopupShownForSession = false;
     let entryMode = "direct";
+    let editEntryMode = "direct";
 
     const colors = ["bg-indigo-600", "bg-emerald-600", "bg-amber-600", "bg-rose-600", "bg-cyan-600", "bg-purple-600"];
     const getColor = (name) => colors[name.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
@@ -488,7 +609,7 @@
     });
 
     // =========================================================================
-    // FRIEND "I HAVE PAID" NOTIFICATION REQUEST (FOR 1-CLICK ADMIN APPROVAL)
+    // FRIEND "I HAVE PAID" NOTIFICATION REQUEST
     // =========================================================================
     window.submitPaymentClaim = async (fromName, toName, amount) => {
       const existing = paymentClaims.find(c => c.from === fromName && c.to === toName);
@@ -496,7 +617,7 @@
         alert("Aapne pehle hi payment notification bhej diya hai. Admin ke approve karte hi hisaab update ho jayega!");
         return;
       }
-      const note = prompt(`Kya aapne ${toName} ko ₹${Number(amount).toFixed(2)} pay kar diye hain? (Optional: GPay/PhonePe App naam ya note likhein):`, "Paid via UPI");
+      const note = prompt(`Kya aapne ${toName} ko ₹${Number(amount).toFixed(2)} pay kar diye hain? (Optional: GPay/PhonePe note likhein):`, "Paid via UPI");
       if (note === null) return;
 
       try {
@@ -507,14 +628,15 @@
           note: note.trim() || "Paid via UPI",
           createdAt: serverTimestamp()
         });
-        alert("Notification Admin (Aditya) ko bhej diya gaya hai! Jaise hi woh verify karke Approve karenge, aapka udhar minus ho jayega.");
+        alert("Notification Admin (Aditya) ko bhej diya gaya hai!");
       } catch (err) {
-        alert("Firestore Rules update karein taaki friend payment notification bhej sake (neeche instructions dekhein).");
+        alert("Error sending notification: " + err.message);
       }
     };
 
     window.approvePaymentClaim = async (claimId, fromName, toName, amount, note) => {
       if (!isAdmin) return;
+      const todayISO = getTodayISO();
       await addDoc(collection(db, "expenses"), {
         item: `UPI Payment (${note || "Verified"})`,
         amount: Number(amount),
@@ -522,7 +644,8 @@
         paidBy: fromName,
         splitBetween: [toName],
         mode: "direct",
-        dateStr: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+        dateISO: todayISO,
+        dateStr: isoToDisplayDate(todayISO),
         createdAt: serverTimestamp()
       });
       await deleteDoc(doc(db, "payment_claims", claimId));
@@ -540,12 +663,11 @@
       const amtStr = Number(amount).toFixed(2);
       const appUrl = window.location.origin + window.location.pathname;
       const msg = `Bhai *${debtorName}*, tera *₹${amtStr}* udhar baaki hai (*${creditorName}* ko dena hai).\n\nApna poora hisaab aur GPay / PhonePe / QR payment option yahan check kar le:\n${appUrl}`;
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(waUrl, "_blank");
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
     };
 
     // =========================================================================
-    // MODE SWITCHER (1-TO-1 DIRECT vs SPLIT)
+    // MODE SWITCHERS (ADD FORM & EDIT MODAL)
     // =========================================================================
     const modeDirectBtn = document.getElementById("modeDirectBtn");
     const modeSplitBtn = document.getElementById("modeSplitBtn");
@@ -571,6 +693,29 @@
 
     modeDirectBtn.addEventListener("click", () => setEntryMode("direct"));
     modeSplitBtn.addEventListener("click", () => setEntryMode("split"));
+
+    const editModeDirectBtn = document.getElementById("editModeDirectBtn");
+    const editModeSplitBtn = document.getElementById("editModeSplitBtn");
+    const editDirectTargetBox = document.getElementById("editDirectTargetBox");
+    const editSplitBox = document.getElementById("editSplitBox");
+
+    function setEditEntryMode(mode) {
+      editEntryMode = mode;
+      if (mode === "direct") {
+        editModeDirectBtn.className = "py-2 px-2 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition";
+        editModeSplitBtn.className = "py-2 px-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition";
+        editDirectTargetBox.classList.remove("hidden");
+        editSplitBox.classList.add("hidden");
+      } else {
+        editModeSplitBtn.className = "py-2 px-2 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition";
+        editModeDirectBtn.className = "py-2 px-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition";
+        editSplitBox.classList.remove("hidden");
+        editDirectTargetBox.classList.add("hidden");
+      }
+    }
+
+    editModeDirectBtn.addEventListener("click", () => setEditEntryMode("direct"));
+    editModeSplitBtn.addEventListener("click", () => setEditEntryMode("split"));
 
     // =========================================================================
     // GOOGLE LOGIN / LOGOUT
@@ -627,8 +772,7 @@
       logoutBtn.classList.remove("hidden");
       roleBadge.classList.remove("hidden");
 
-      const emailMatch = user.email && ADMIN_EMAILS.includes(user.email.toLowerCase());
-      isAdmin = Boolean(emailMatch);
+      isAdmin = Boolean(user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
 
       if (isAdmin) {
         roleBadge.innerHTML = `<i class="fa-solid fa-crown mr-1 text-amber-500"></i> Admin (Full Edit)`;
@@ -668,7 +812,7 @@
     }
 
     // =========================================================================
-    // ADMIN ACTIONS
+    // ADMIN ACTIONS: REGISTER FRIEND, ADD EXPENSE, EDIT EXPENSE, DELETE EXPENSE
     // =========================================================================
     document.getElementById("addFriendForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -710,6 +854,7 @@
       await deleteDoc(doc(db, "friends", id));
     };
 
+    // ADD NEW EXPENSE (with chosen date)
     document.getElementById("expenseForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isAdmin) return;
@@ -717,6 +862,7 @@
       const amount = parseFloat(document.getElementById("amountInput").value);
       const category = document.getElementById("categoryInput").value;
       const paidBy = document.getElementById("paidBySelect").value;
+      const selectedDateISO = document.getElementById("dateInput").value || getTodayISO();
 
       let splitBetween = [];
       if (entryMode === "direct") {
@@ -741,6 +887,7 @@
 
       document.getElementById("itemInput").value = "";
       document.getElementById("amountInput").value = "";
+      document.getElementById("dateInput").value = getTodayISO();
       updateDirectPreview();
       updateSplitPreview();
 
@@ -751,9 +898,97 @@
         paidBy,
         splitBetween,
         mode: entryMode,
-        dateStr: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+        dateISO: selectedDateISO,
+        dateStr: isoToDisplayDate(selectedDateISO),
         createdAt: serverTimestamp()
       });
+    });
+
+    // OPEN EDIT RECORD MODAL
+    window.openEditExpenseModal = (id) => {
+      if (!isAdmin) return;
+      const exp = expenses.find(e => e.id === id);
+      if (!exp) return;
+
+      document.getElementById("editExpenseId").value = exp.id;
+      document.getElementById("editItemInput").value = exp.item || "";
+      document.getElementById("editAmountInput").value = Number(exp.amount || 0);
+      document.getElementById("editCategoryInput").value = exp.category || "Other";
+      document.getElementById("editDateInput").value = exp.dateISO || displayDateToISO(exp.dateStr);
+
+      const optionsHtml = friends.map(f => `<option value="${f.name}">${f.name}</option>`).join("");
+      document.getElementById("editPaidBySelect").innerHTML = optionsHtml;
+      document.getElementById("editDirectForSelect").innerHTML = optionsHtml;
+      document.getElementById("editPaidBySelect").value = exp.paidBy || (friends[0]?.name || "");
+
+      const parts = exp.splitBetween || [];
+      const isDirect = exp.mode === "direct" || (parts.length === 1 && parts[0] !== exp.paidBy);
+
+      document.getElementById("editSplitParticipants").innerHTML = friends.map(f => `
+        <label class="flex items-center gap-2 text-xs font-medium cursor-pointer p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <input type="checkbox" value="${f.name}" ${parts.includes(f.name) ? "checked" : ""} class="edit-participant-cb rounded text-indigo-600" />
+          <span class="truncate">${f.name}</span>
+        </label>
+      `).join("");
+
+      if (isDirect) {
+        setEditEntryMode("direct");
+        if (parts[0]) document.getElementById("editDirectForSelect").value = parts[0];
+      } else {
+        setEditEntryMode("split");
+      }
+
+      document.getElementById("editExpenseModal").classList.remove("hidden");
+    };
+
+    const closeEditModal = () => document.getElementById("editExpenseModal").classList.add("hidden");
+    document.getElementById("closeEditModalBtn").addEventListener("click", closeEditModal);
+    document.getElementById("cancelEditBtn").addEventListener("click", closeEditModal);
+
+    // SAVE EDITED RECORD
+    document.getElementById("editExpenseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const id = document.getElementById("editExpenseId").value;
+      const item = document.getElementById("editItemInput").value.trim();
+      const amount = parseFloat(document.getElementById("editAmountInput").value);
+      const category = document.getElementById("editCategoryInput").value;
+      const paidBy = document.getElementById("editPaidBySelect").value;
+      const dateISO = document.getElementById("editDateInput").value || getTodayISO();
+
+      let splitBetween = [];
+      if (editEntryMode === "direct") {
+        const target = document.getElementById("editDirectForSelect").value;
+        if (!target || target === paidBy) {
+          alert("Direct 1-to-1 hisaab ke liye 'Kisne Diya' aur 'Kisko Diya' alag-alag select karein!");
+          return;
+        }
+        splitBetween = [target];
+      } else {
+        splitBetween = Array.from(document.querySelectorAll(".edit-participant-cb:checked")).map(cb => cb.value);
+        if (splitBetween.length === 0) {
+          alert("Split mode mein kam se kam 1 friend select karein.");
+          return;
+        }
+      }
+
+      if (!item || isNaN(amount) || amount <= 0 || !paidBy) {
+        alert("Saari details sahi se bharein.");
+        return;
+      }
+
+      await updateDoc(doc(db, "expenses", id), {
+        item,
+        amount,
+        category,
+        paidBy,
+        splitBetween,
+        mode: editEntryMode,
+        dateISO,
+        dateStr: isoToDisplayDate(dateISO)
+      });
+
+      closeEditModal();
     });
 
     window.deleteExpense = async (id) => {
@@ -872,7 +1107,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // FRIEND PERSONAL DASHBOARD (GPAY, PHONEPE, WHATSAPP, QR + "I HAVE PAID")
+    // FRIEND PERSONAL DASHBOARD
     // -------------------------------------------------------------------------
     function renderFriendPersonalDashboard(friendName, settlements, dataReady) {
       document.getElementById("friendHelloName").textContent = friendName;
@@ -958,7 +1193,6 @@
         }).join("");
       }
 
-      // Pop-Up Alert immediately on login with 4 App Buttons
       if (dataReady && !udharPopupShownForSession && totalOwe > 0.01) {
         udharPopupShownForSession = true;
         document.getElementById("popupFriendName").textContent = friendName;
@@ -1018,7 +1252,6 @@
       document.getElementById("friendCount").textContent = friends.length;
       document.getElementById("expenseCount").textContent = expenses.length;
 
-      // Render Pending Payment Approvals if any friend clicked "Maine Pay Kar Diya"
       const claimsSec = document.getElementById("pendingClaimsSection");
       const claimsList = document.getElementById("pendingClaimsList");
       if (paymentClaims.length > 0) {
@@ -1148,7 +1381,12 @@
             </div>
             <div class="flex items-center gap-3 shrink-0">
               <span class="font-extrabold text-base">₹${Number(exp.amount).toFixed(2)}</span>
-              <button type="button" onclick="deleteExpense('${exp.id}')" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
+              <button type="button" onclick="openEditExpenseModal('${exp.id}')" title="Edit Record" class="text-indigo-500 hover:text-indigo-700">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button type="button" onclick="deleteExpense('${exp.id}')" title="Delete Record" class="text-slate-400 hover:text-rose-500">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
             </div>
           </div>
         `;
